@@ -161,12 +161,10 @@ export function SchermataGiardino() {
   const fs = largo ? 26 : 32;
 
   return (
-    <section className="px-3 pt-1 max-w-6xl mx-auto flex flex-col h-[calc(100dvh/var(--zoom,1)-250px)] min-h-[260px]">
-      <h1 className="font-serif text-[28px] sm:text-[34px] leading-tight text-center px-2 shrink-0">
-        Il vostro giardino: <span className="text-oro-300">{gesti} {gesti === 1 ? 'gesto' : 'gesti'} di cura</span> oggi
-      </h1>
-      <p className="hidden sm:block text-center text-[17px] text-[var(--testo-tenue)] mb-2 shrink-0">Tocca un fiore per vederlo da vicino. I fili d’oro sotto terra uniscono chi si prende cura l’uno dell’altro: più sono luminosi, più il legame è forte.</p>
-      <div ref={ref} className="flex-1 min-h-0 flex justify-center">
+    <section className="px-2 pt-1 max-w-[1600px] mx-auto flex flex-col h-[calc(100dvh/var(--zoom,1)-178px)] min-h-[260px]" aria-label={`Il vostro giardino: ${gesti} gesti di cura oggi`}>
+      <h1 className="sr-only">Il vostro giardino: {gesti} {gesti === 1 ? 'gesto' : 'gesti'} di cura oggi</h1>
+      <div ref={ref} className="relative flex-1 min-h-0 flex justify-center">
+        <InfoGiardino gesti={gesti} />
         <svg viewBox={`0 0 ${VW} ${VH}`} className="block h-full w-full rounded-[28px] border border-white/10 shadow-2xl" role="group" aria-label={`Giardino con ${ids.length} fiori`}>
           <defs>
             <linearGradient id="g-cielo" x1="0" y1="0" x2="0" y2="1">
@@ -245,6 +243,7 @@ export function SchermataGiardino() {
               <g key={id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} role="button" tabIndex={0} className="cursor-pointer outline-none"
                 aria-label={`Fiore di ${p.nome}: fioritura di oggi ${Math.round(fioritura(stato, id) * 100)}%. Apri`}
                 onClick={() => setAperto(id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAperto(id); } }}>
+                <title>{`${p.nome}: fioritura di oggi ${Math.round(fioritura(stato, id) * 100)}%. Tocca per vederlo da vicino.`}</title>
                 <rect x={-70} y={-230 * k} width={140} height={230 * k + 40} fill="transparent" />
                 <ellipse cx="0" cy="6" rx={50 * k} ry={10 * k} fill={notte ? '#06140F' : '#4E8A3E'} opacity={notte ? 0.6 : 0.35} />
                 <g transform={`scale(${sc.toFixed(3)})`}><FioreG pien={pienezza(stato, id)} crescita={media} dettaglio="mini" fase={i * 1.7} /></g>
@@ -319,5 +318,28 @@ function Dettaglio({ id, onChiudi }: { id: Id; onChiudi: () => void }) {
         )}
       </motion.div>
     </motion.div>
+  );
+}
+
+/** Le scritte del giardino, raccolte in un piccolo "i" sovrapposto: si aprono al passaggio del mouse o al tocco. */
+function InfoGiardino({ gesti }: { gesti: number }) {
+  const [aperto, setAperto] = useState(false);
+  return (
+    <div className="absolute left-3 top-3 z-10" onMouseEnter={() => setAperto(true)} onMouseLeave={() => setAperto(false)}>
+      <button onClick={() => setAperto((v) => !v)} onFocus={() => setAperto(true)} onBlur={() => setAperto(false)}
+        aria-expanded={aperto} aria-label="Informazioni sul giardino"
+        className="flex items-center gap-2 min-h-[48px] rounded-full bg-notte-900/80 backdrop-blur px-4 text-[18px] font-bold border border-white/15 shadow-lg">
+        <span aria-hidden className="w-7 h-7 rounded-full bg-oro-300 text-notte-900 grid place-items-center font-serif">i</span>
+        <span>{gesti} {gesti === 1 ? 'gesto' : 'gesti'} di cura oggi</span>
+      </button>
+      {aperto && (
+        <div role="tooltip" className="mt-2 max-w-[360px] rounded-2xl bg-notte-800 border border-white/15 p-4 shadow-2xl text-[17px] leading-snug">
+          <p className="font-serif text-[22px] mb-1">Il vostro giardino</p>
+          <p>Ogni fiore è una persona della tua rete. Tocca un fiore per vederlo da vicino.</p>
+          <p className="mt-2">I fili sotto terra uniscono chi si prende cura l’uno dell’altro: più sono spessi e luminosi, più il legame è forte.</p>
+          <p className="mt-3 text-[15px] text-[var(--testo-tenue)]">Non sostituisce medico, farmacista o SSN — in emergenza chiama il <a href="tel:112" className="font-bold underline">112</a>.</p>
+        </div>
+      )}
+    </div>
   );
 }

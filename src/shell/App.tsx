@@ -131,7 +131,7 @@ export function App() {
             {schermata === 'avvisi' && <Avvisi />}
           </motion.div>
         </AnimatePresence>
-        <div className="py-6"><Avvertenza compatta /></div>
+        {schermata !== 'giardino' && <div className="py-6"><Avvertenza compatta /></div>}
       </main>
 
       <nav className="fixed bottom-0 inset-x-0 bg-notte-900/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] z-30" aria-label="Sezioni">
