@@ -45,7 +45,7 @@ export function SchermataGiardino() {
   const largo = w >= 700;
   const VW = largo ? 1200 : 600;
   // il prato prende la forma dello spazio disponibile: niente bande vuote ai lati o sopra
-  const VH = Math.round(Math.min(largo ? 1100 : 1400, Math.max(largo ? 560 : 640, (largo ? 1200 : 600) * (h / Math.max(1, w)))));
+  const VH = Math.round(Math.max(largo ? 420 : 480, (largo ? 1200 : 600) * (h / Math.max(1, w))));
   const orizzonte = largo ? 150 : 170;
   // Disposizione ad anelli: io al centro del prato, poi chi è collegato a me (anello 1),
   // poi chi è collegato a loro (anello 2) vicino alla propria persona. I fili diventano raggi: niente grovigli.
@@ -163,7 +163,7 @@ export function SchermataGiardino() {
   const fs = (largo ? 28 : 34) * zt;
 
   return (
-    <section className="px-2 pt-1 max-w-[1600px] mx-auto flex flex-col h-[calc((100dvh-104px)/var(--zoom,1)-92px)] min-h-[260px]" aria-label={`Il vostro giardino: ${gesti} gesti di cura oggi`}>
+    <section className="px-2 pt-1 w-full flex flex-col h-[calc((100dvh-66px-env(safe-area-inset-bottom))/var(--zoom,1)-64px)] min-h-[260px]" aria-label={`Il vostro giardino: ${gesti} gesti di cura oggi`}>
       <h1 className="sr-only">Il vostro giardino: {gesti} {gesti === 1 ? 'gesto' : 'gesti'} di cura oggi</h1>
       <div ref={ref} className="relative flex-1 min-h-0 flex justify-center">
         <InfoGiardino gesti={gesti} />

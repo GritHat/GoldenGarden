@@ -25,6 +25,8 @@ type Props = {
   fuoco: string[];
   semplice?: boolean;
   className?: string;
+  /** tocco sulla spilla di una persona (per accettare la sua proposta) */
+  onTocca?: (id: string) => void;
 };
 
 const STILE = `
@@ -131,7 +133,7 @@ function Scia({ d, durata = 1.8, ripeti = false }: { d: string; durata?: number;
   );
 }
 
-export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, cartelli, fuoco, semplice = false, className = '' }: Props) {
+export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, cartelli, fuoco, semplice = false, className = '', onTocca }: Props) {
   const conCasa = persone.filter((p) => p.casa);
   const chiaveCase = conCasa.map((p) => `${p.id}:${p.casa!.x},${p.casa!.y}`).join('|');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -262,7 +264,7 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
               <g key={`pin-${p.id}`} style={{ cursor: 'pointer' }} role="button" tabIndex={0}
                 aria-label={`${sono ? 'La tua casa' : p.nome}${cartelloDi(p.id) ? `: ${cartelloDi(p.id)!.testo}` : ''}`}
                 onPointerEnter={() => setVedo(p.id)} onPointerLeave={() => setVedo((v) => (v === p.id ? null : v))}
-                onClick={() => setVedo((v) => (v === p.id ? null : p.id))} onFocus={() => setVedo(p.id)} onBlur={() => setVedo(null)}>
+                onClick={() => { setVedo(p.id); if (!sono) onTocca?.(p.id); }} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !sono) { e.preventDefault(); onTocca?.(p.id); } }} onFocus={() => setVedo(p.id)} onBlur={() => setVedo(null)}>
                 {(sono || attivo) && <circle cx={t.x} cy={t.y - r} r={r * 2.6} fill="url(#q-alone-oro)" className="q-pulsa" />}
                 <path d={`M ${t.x} ${t.y} l ${-r * 0.55} ${-r * 0.9} h ${r * 1.1} z`} fill={sono ? '#E3A21A' : p.colore} />
                 <circle cx={t.x} cy={t.y - r * 1.5} r={r} fill={p.colore} stroke={sono ? '#E3A21A' : '#FFFFFF'} strokeWidth={sono ? 5 : 3} />

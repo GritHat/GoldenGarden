@@ -68,6 +68,15 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 15 disegna l'app sotto le barre di sistema (edge-to-edge): lasciamo spazio a barra di stato,
+        // barra dei gesti, notch e tastiera, così la barra in basso della web app resta sempre visibile e intera.
+        findViewById<android.view.View>(android.R.id.content).setOnApplyWindowInsetsListener { v, insets ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val b = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout() or android.view.WindowInsets.Type.ime())
+                v.setPadding(b.left, b.top, b.right, b.bottom)
+            }
+            insets
+        }
         Notifiche.canali(this)
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }

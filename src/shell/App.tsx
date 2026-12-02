@@ -7,7 +7,7 @@ import { useSchermata, vai, type Schermata } from './nav';
 import { Avvertenza } from './Sicurezza';
 import { BannerApp } from './BannerApp';
 import { PannelloAspetto } from './Aspetto';
-import { impostaSemplice, useAspetto } from '../core/aspetto';
+import { impostaSemplice } from '../core/aspetto';
 import { useEffect, useState } from 'react';
 import { SchermataFiore, SchermataGiardino, ServiziFiore } from '../features/fiore';
 import { SchermataRete, ServiziRete } from '../features/rete';
@@ -44,7 +44,7 @@ function ScegliChi() {
     impostaIo(id);
   };
   return (
-    <main className="min-h-full flex flex-col items-center px-5 py-10 gap-6">
+    <main className="zoomabile min-h-full flex flex-col items-center px-5 py-10 gap-6">
       <h1 className="font-serif text-[40px] leading-tight text-center">Giardino</h1>
       <p className="text-[20px] text-center text-[var(--testo-tenue)] max-w-md">Chi sei? Tocca il tuo nome.</p>
       <div className="grid grid-cols-2 gap-3 w-full max-w-md">
@@ -91,8 +91,6 @@ export function App() {
   const schermata = useSchermata();
   const me = io ? stato.persone[io] : undefined;
   const [aspettoAperto, setAspettoAperto] = useState(false);
-  // la barra in basso resta sempre della stessa grandezza (già grande): con 7 voci non può crescere col testo
-  const testoZoom = useAspetto().aspetto.testo;
   useEffect(() => { impostaSemplice(!!me?.semplice); }, [me?.semplice]);
   if (!io || !me) return <ScegliChi />;
   const nonLetti = Object.values(stato.avvisi).filter((a) => a.per === io && !a.letto).length;
@@ -100,7 +98,7 @@ export function App() {
   return (
     <div className={`min-h-full flex flex-col ${me.semplice ? 'semplice' : ''}`}>
       <a href="#contenuto" className="salta" onClick={(e) => { e.preventDefault(); document.getElementById('contenuto')?.focus(); }}>Salta al contenuto</a>
-      <header role="banner" className="flex items-center gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
+      <header role="banner" className="zoomabile flex items-center gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
         <span className="font-serif text-[24px]">Giardino</span>
         <span className={`w-2.5 h-2.5 rounded-full ${modo === 'rete' ? 'bg-foglia-400' : 'bg-grigio-400'}`} title={modo === 'rete' ? 'collegato' : 'non collegato'} />
         <div className="flex-1" />
@@ -111,18 +109,18 @@ export function App() {
         </button>
       </header>
 
-      <BannerApp />
+      <div className="zoomabile"><BannerApp /></div>
       {me.semplice && schermata !== 'avvisi' && (() => {
         const a = Object.values(stato.avvisi).filter((x) => x.per === io && !x.letto).sort((x, y) => y.at - x.at)[0];
         return a ? (
-          <div role="status" className="mx-4 mt-2 rounded-[24px] bg-carta-50 text-notte-900 p-4 shadow-lg border-2 border-oro-300">
+          <div role="status" className="zoomabile mx-4 mt-2 rounded-[24px] bg-carta-50 text-notte-900 p-4 shadow-lg border-2 border-oro-300">
             <p className="text-[22px] font-bold leading-snug">{a.titolo}</p>
             <p className="text-[20px] leading-snug mt-1">{a.testo}</p>
             <button onClick={() => invia({ t: 'aggiorna', c: 'avvisi', id: a.id, patch: { letto: true } })} className="mt-3 w-full min-h-[64px] rounded-2xl bg-inchiostro-800 text-white text-[22px] font-bold">Ho letto</button>
           </div>
         ) : null;
       })()}
-      <main id="contenuto" tabIndex={-1} className="flex-1 pb-sicura outline-none" aria-label="Contenuto principale">
+      <main id="contenuto" tabIndex={-1} className={`zoomabile flex-1 outline-none ${schermata === 'giardino' ? '' : 'pb-sicura'}`} aria-label="Contenuto principale">
         <AnimatePresence mode="wait">
           <motion.div key={schermata} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
             {schermata === 'fiore' && <SchermataFiore />}
@@ -136,7 +134,7 @@ export function App() {
         {schermata !== 'giardino' && <div className="py-6"><Avvertenza compatta /></div>}
       </main>
 
-      <nav style={{ zoom: 1 / testoZoom }} className="fixed bottom-0 inset-x-0 bg-notte-900/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] z-30" aria-label="Sezioni">
+      <nav className="fixed bottom-0 inset-x-0 bg-notte-900/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] z-30" aria-label="Sezioni">
         <ul className="flex max-w-3xl mx-auto items-end">
           {VOCI.flatMap((v, i) => [...(i === 3 ? [(
             <li key="parla" className="w-[88px] sm:w-[112px] shrink-0 flex justify-center">

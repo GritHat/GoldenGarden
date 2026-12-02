@@ -88,3 +88,6 @@ html.chiaro .from-\[\#2A2440\], html.chiaro .from-\[\#2E2747\] {
 }
 /* Bottoni blu inchiostro: nel tema chiaro restano blu con testo bianco (contrasto 12:1) */
 html.chiaro .bg-inchiostro-800, html.chiaro .bg-inchiostro-800 .text-carta-50, html.chiaro .bg-inchiostro-800.text-carta-50 { color: #FFFFFF; }
+
+/* Grandezza del testo: si ingrandiscono intestazione e contenuto, non la barra fissa in basso */
+.zoomabile { zoom: var(--zoom, 1); }

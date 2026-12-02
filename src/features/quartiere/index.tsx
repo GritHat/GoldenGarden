@@ -125,6 +125,54 @@ export function SchermataQuartiere() {
 
   if (!io || !me || !d) return null;
 
+  // tocco sulla spilla di chi propone un'attività: scheda grande per accettare con un tocco
+  const [proposta, setProposta] = useState<Id | null>(null);
+  const richiestaDi = (id: Id) => Object.values(stato.richieste).find((r) => r.persona === id && r.stato === 'aperta');
+  const accetta = (id: Id) => {
+    const r = richiestaDi(id);
+    setProposta(null);
+    if (!r) return;
+    const esito = cercaCompagnia(io, r.bisogno, r.quando);
+    const testo = esito.abbinata
+      ? `Bene! Tu e ${nomeDi(stato, id)} andate insieme ${BISOGNI[r.bisogno].per} ${r.quando}. Il filo d’oro vi collega.`
+      : `Fatto: hai chiesto compagnia ${BISOGNI[r.bisogno].per}.`;
+    setMessaggio(testo);
+    parla(testo);
+  };
+  const schedaProposta = proposta && (() => {
+    const p = stato.persone[proposta];
+    const r = richiestaDi(proposta);
+    if (!p) return null;
+    return (
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3" onClick={() => setProposta(null)}>
+        <div role="dialog" aria-modal="true" aria-labelledby="titolo-proposta" onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-md rounded-[28px] bg-notte-800 border-2 border-oro-300/60 p-5 shadow-2xl">
+          <div className="flex items-center gap-4">
+            <span className="w-16 h-16 rounded-full flex items-center justify-center font-serif text-[30px] font-bold text-white shrink-0" style={{ background: p.colore }} aria-hidden>{p.nome[0]}</span>
+            <div>
+              <h2 id="titolo-proposta" className="font-serif text-[28px] leading-tight">{p.nome}</h2>
+              {p.descrizione && <p className="text-[18px] text-[var(--testo-tenue)]">{p.descrizione}</p>}
+            </div>
+          </div>
+          {r ? (
+            <>
+              <p className="text-[22px] leading-snug mt-4">{p.nome} cerca compagnia <b>{BISOGNI[r.bisogno].per}</b>, {r.quando}.</p>
+              <div className="grid gap-3 mt-5">
+                <button autoFocus onClick={() => accetta(proposta)} className="min-h-[68px] rounded-2xl bg-oro-300 text-notte-900 text-[24px] font-bold">Ci vado con {p.nome}</button>
+                <button onClick={() => setProposta(null)} className="min-h-[60px] rounded-2xl border-2 border-white/25 text-[20px]">Non ora</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-[20px] leading-snug mt-4">{p.nome} abita qui vicino. Per ora non ha proposto attività.</p>
+              <button autoFocus onClick={() => setProposta(null)} className="mt-5 w-full min-h-[60px] rounded-2xl border-2 border-white/25 text-[20px]">Chiudi</button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  })();
+
   const tocca = (b: Bisogno) => {
     const q = semplice ? 'nei prossimi giorni' : quando;
     const esito = cercaCompagnia(io, b, q);
@@ -174,9 +222,10 @@ export function SchermataQuartiere() {
       {nonSolo}
       <div className={`relative rounded-[28px] overflow-hidden border-4 border-white/80 shadow-[0_12px_40px_rgba(0,0,0,0.35)] ${semplice ? 'h-[min(72vh,900px)] min-h-[360px]' : 'h-[52vh] min-h-[320px] lg:h-[calc(100vh-260px)] lg:min-h-[480px]'}`}>
         <Mappa persone={Object.values(stato.persone)} io={io} fili={d.fili} abbinamenti={d.abbinamenti} stabili={d.stabili}
-          luoghiAccesi={d.luoghi} cartelli={d.cartelli} fuoco={d.fuoco} semplice={semplice} />
+          luoghiAccesi={d.luoghi} cartelli={d.cartelli} fuoco={d.fuoco} semplice={semplice} onTocca={setProposta} />
       </div>
       <p className={`mt-3 ${semplice ? 'text-[22px]' : 'text-[19px]'} leading-snug text-carta-50`} aria-live="polite">{spiegazione}</p>
+      {schedaProposta}
     </div>
   );
 

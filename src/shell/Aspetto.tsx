@@ -32,7 +32,7 @@ export function PannelloAspetto({ onChiudi }: { onChiudi: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center" onClick={onChiudi}>
       <div role="dialog" aria-modal="true" aria-labelledby="titolo-aspetto" onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-lg max-h-[calc(92dvh/var(--zoom,1))] overflow-y-auto overscroll-contain rounded-t-[28px] sm:rounded-[28px] bg-notte-800 border border-white/15 p-5 pb-8">
+        className="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[28px] sm:rounded-[28px] bg-notte-800 border border-white/15 p-5 pb-8">
         <div className="flex items-center justify-between">
           <h2 id="titolo-aspetto" className="font-serif text-[30px]">Aspetto</h2>
           <button ref={chiudi} onClick={onChiudi} className="min-w-[56px] min-h-[56px] rounded-full bg-notte-700 text-[22px]" aria-label="Chiudi le impostazioni">✕</button>
