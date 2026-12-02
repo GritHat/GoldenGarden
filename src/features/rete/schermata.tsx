@@ -48,6 +48,8 @@ export function SchermataRete() {
   const [invita, setInvita] = useState(false);
   const lista = useMemo(() => (io ? collegati(stato, io) : []), [stato, io]);
   if (!io || !me) return null;
+  // interfaccia semplice: solo la lista grande dei contatti, niente grafo
+  if (me.semplice) return <ReteSemplice me={me} />;
 
   const nonLetti = (da: Id) => Object.values(stato.messaggi).filter((m) => m.da === da && m.a === io && !m.letto).length;
   const n = lista.length;
@@ -68,7 +70,6 @@ export function SchermataRete() {
 
   return (
     <section className="px-4 pt-2 pb-6 max-w-2xl mx-auto">
-      {me.semplice && <ReteSemplice me={me} />}
       {me.semplice
         ? <h2 className="font-serif text-[34px] text-center leading-tight mt-10">Non sei solo</h2>
         : <h1 className="font-serif text-[32px] leading-tight">La mia rete</h1>}
