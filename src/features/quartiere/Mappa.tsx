@@ -171,7 +171,7 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
       <VistaCtx.Provider value={vb}>
         <motion.svg
           viewBox={viewBox} initial={false} animate={{ viewBox } as never} transition={{ duration: 1.8, ease: [0.4, 0, 0.2, 1] }}
-          className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid meet" role="img"
+          className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid meet" role="group"
           aria-label="Il quartiere: le case dei vicini, i luoghi e i fili d'oro tra le persone che si fanno compagnia"
         >
           <defs>

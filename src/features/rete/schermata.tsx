@@ -167,7 +167,7 @@ function PannelloPersona({ id, onChiudi }: { id: Id | null; onChiudi: () => void
               <p className="text-[18px] text-[var(--testo-tenue)]">{p.descrizione ?? p.ruolo} · {online.includes(p.id) ? <span className="text-[#3ddc84] font-bold">online ora</span> : 'non collegato'}</p>
             </div>
           </div>
-          {conferma && <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} role="status" className="rounded-2xl bg-[#2FB765]/20 border border-[#2FB765]/60 px-4 py-3 text-[19px] font-bold">✓ {conferma}</motion.p>}
+          {conferma && <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} role="status" className="rounded-2xl bg-[#1E7A45]/20 border border-[#1E7A45]/60 px-4 py-3 text-[19px] font-bold">✓ {conferma}</motion.p>}
 
           {vista === 'menu' && (
             <>
@@ -199,7 +199,7 @@ function PannelloPersona({ id, onChiudi }: { id: Id | null; onChiudi: () => void
 function Azione({ icona, titolo, sotto, onClick, verde }: { icona: string; titolo: string; sotto: string; onClick: () => void; verde?: boolean }) {
   return (
     <motion.button whileTap={{ scale: 0.96 }} onClick={onClick} aria-label={titolo}
-      className={`min-h-[120px] rounded-3xl p-4 text-left flex flex-col justify-between border ${verde ? 'bg-[#2FB765] border-[#2FB765] text-white' : 'bg-notte-700 border-oro-300/25 hover:border-oro-300/60'}`}>
+      className={`min-h-[120px] rounded-3xl p-4 text-left flex flex-col justify-between border ${verde ? 'bg-[#1E7A45] border-[#1E7A45] text-white' : 'bg-notte-700 border-oro-300/25 hover:border-oro-300/60'}`}>
       <span className="text-[34px] leading-none" aria-hidden>{icona}</span>
       <span>
         <span className="block text-[20px] font-bold leading-tight">{titolo}</span>
@@ -456,7 +456,7 @@ function ReteSemplice({ me }: { me: Persona }) {
   return (
     <section className="px-4 pt-2 pb-6 max-w-2xl mx-auto">
       <h1 className="font-serif text-[36px] leading-tight text-center">Le mie persone</h1>
-      {inviato && <p role="status" className="mt-3 rounded-2xl bg-[#2FB765]/25 border border-[#2FB765] px-4 py-3 text-[24px] font-bold text-center">✓ {inviato}</p>}
+      {inviato && <p role="status" className="mt-3 rounded-2xl bg-[#1E7A45]/25 border border-[#1E7A45] px-4 py-3 text-[24px] font-bold text-center">✓ {inviato}</p>}
       <ul className="mt-4 space-y-5">
         {contatti.map(({ persona: p }, i) => {
           const nuovi = ultimi(p.id);

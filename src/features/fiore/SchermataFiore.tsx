@@ -7,7 +7,7 @@ import { obiettivo, pienezza, segniDelGiorno } from '../../core/petali';
 import { dettaglio } from '../../shell/nav';
 import { Fiore } from './Fiore';
 import { aiutantiOggi, fioriCurabili, mediaSettimana, petaliDi, striscia } from './logica';
-import { Avatar, BottoneMicrofono, SceltaGesti, useConferma, useMicrofono } from './ui';
+import { Avatar, BottoneMicrofono, SceltaGesti, segna, useConferma, useMicrofono } from './ui';
 
 const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
 
@@ -71,10 +71,32 @@ export function SchermataFiore() {
           <p className="text-center text-[19px] text-[var(--testo-tenue)]">
             {aperti === 0 ? 'Oggi i petali aspettano il primo gesto' : aperti === petali.length ? 'Oggi è tutto fiorito!' : `${aperti} petali su ${petali.length} aperti oggi`}
           </p>
-          <div className="mx-auto w-full max-w-[440px] -mt-2">
+          <div className={`mx-auto w-full ${semplice ? "max-w-[280px]" : "max-w-[440px]"} -mt-2`}>
             <Fiore pien={pien} crescita={media} icone festa etichetta={etichetta} />
           </div>
-          {semplice && <div className="mt-2">{azioni}</div>}
+          {semplice && (
+            <div className="mt-2 w-full max-w-xl mx-auto">
+              {/* Interfaccia semplice: un tocco = un gesto segnato. Niente menu intermedi. */}
+              <p className="text-center text-[22px] font-bold mb-3">Tocca quello che hai fatto</p>
+              <div className="grid grid-cols-2 gap-3">
+                {petali.map((p) => {
+                  const ob = obiettivo(stato, chi, p.id);
+                  const fatto = Math.min(ob, segniDelGiorno(stato, chi).filter((x) => x.petalo === p.id).reduce((n, x) => n + x.quantita, 0));
+                  return (
+                    <motion.button key={p.id} whileTap={{ scale: 0.96 }} onClick={() => mostra(segna(chi, p.id, io))}
+                      aria-label={`Ho fatto: ${p.nome}. Oggi ${fatto} di ${ob} ${p.unita}`}
+                      className="min-h-[110px] rounded-[28px] border-4 bg-notte-700 flex flex-col items-center justify-center gap-1 px-2"
+                      style={{ borderColor: p.colore }}>
+                      <span className="text-[40px] leading-none" aria-hidden>{p.icona}</span>
+                      <span className="text-[22px] font-bold leading-tight text-center">{p.breve}</span>
+                      <span className="text-[17px] text-[var(--testo-tenue)]">{fatto} di {ob}</span>
+                    </motion.button>
+                  );
+                })}
+                <div className="flex items-center justify-center"><BottoneMicrofono ascolto={mic.ascolto} onClick={mic.avvia} grande /></div>
+              </div>
+            </div>
+          )}
           {mic.sentito && <p className="text-center text-[18px] mt-3 text-[var(--testo-tenue)]">Ho sentito: «{mic.sentito}»</p>}
         </div>
 

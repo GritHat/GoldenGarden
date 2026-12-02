@@ -32,7 +32,7 @@ export function Volto({ p, size = 72, online, alone, badge }: { p: Persona; size
 type Tono = 'oro' | 'verde' | 'rosso' | 'scuro' | 'chiaro';
 const TONI: Record<Tono, string> = {
   oro: 'bg-oro-300 text-notte-900 shadow-[0_8px_30px_rgba(255,211,110,.35)]',
-  verde: 'bg-[#2FB765] text-white shadow-[0_8px_30px_rgba(47,183,101,.35)]',
+  verde: 'bg-[#1E7A45] text-white shadow-[0_8px_30px_rgba(47,183,101,.35)]',
   rosso: 'bg-rosso112 text-white shadow-[0_8px_30px_rgba(215,38,61,.35)]',
   scuro: 'bg-notte-600 text-carta-50 border border-white/10',
   chiaro: 'bg-carta-50 text-notte-900',

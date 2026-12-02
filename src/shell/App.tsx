@@ -72,11 +72,11 @@ function Avvisi() {
       {lista.length === 0 && <p className="text-[20px] text-[var(--testo-tenue)]">Nessun avviso. Il giardino è sereno.</p>}
       <ul className="space-y-3">
         {lista.map((a) => (
-          <li key={a.id} className={`rounded-2xl p-4 border ${a.letto ? 'border-white/10 bg-notte-800' : 'border-oro-300/60 bg-notte-700'}`}
-            onClick={() => !a.letto && invia({ t: 'aggiorna', c: 'avvisi', id: a.id, patch: { letto: true } })}>
+          <li key={a.id} className={`rounded-2xl p-4 border ${a.letto ? 'border-white/10 bg-notte-800' : 'border-oro-300/60 bg-notte-700'}`}>
             <p className="text-[20px] font-bold">{a.titolo}</p>
             <p className="text-[18px] mt-1">{a.testo}</p>
             {a.fonte && <p className="text-[14px] mt-2 text-[var(--testo-tenue)]">Fonte: {a.fonte.url ? <a className="underline" href={a.fonte.url} target="_blank" rel="noreferrer">{a.fonte.nome}</a> : a.fonte.nome}</p>}
+            {!a.letto && <button onClick={() => invia({ t: 'aggiorna', c: 'avvisi', id: a.id, patch: { letto: true } })} className="mt-3 min-h-[52px] px-5 rounded-2xl bg-oro-300 text-notte-900 text-[18px] font-bold">Ho letto</button>}
           </li>
         ))}
       </ul>
@@ -102,7 +102,7 @@ export function App() {
         <span className={`w-2.5 h-2.5 rounded-full ${modo === 'rete' ? 'bg-foglia-400' : 'bg-grigio-400'}`} title={modo === 'rete' ? 'collegato' : 'non collegato'} />
         <div className="flex-1" />
         <button onClick={() => setAspettoAperto(true)} className="rounded-full px-3 py-2 bg-notte-700 text-[16px] font-bold min-h-[44px]" aria-label="Aspetto: grandezza del testo e colori" aria-haspopup="dialog">Aa</button>
-        <button onClick={() => vai('avvisi')} className="relative rounded-full px-3 py-2 bg-notte-700 text-[16px]" aria-label={`Avvisi: ${nonLetti} nuovi`}>
+        <button onClick={() => vai('avvisi')} className="relative rounded-full min-w-[44px] min-h-[44px] px-3 bg-notte-700 text-[16px]" aria-label={`Avvisi: ${nonLetti} nuovi`}>
           <span aria-hidden>🔔</span>{nonLetti > 0 && <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] rounded-full bg-oro-300 text-notte-900 text-[13px] font-bold flex items-center justify-center">{nonLetti}</span>}
         </button>
         <button onClick={() => impostaIo(null)} className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 bg-notte-700" aria-label="Cambia persona">
@@ -112,6 +112,16 @@ export function App() {
       </header>
 
       <BannerApp />
+      {me.semplice && schermata !== 'avvisi' && (() => {
+        const a = Object.values(stato.avvisi).filter((x) => x.per === io && !x.letto).sort((x, y) => y.at - x.at)[0];
+        return a ? (
+          <div role="status" className="mx-4 mt-2 rounded-[24px] bg-carta-50 text-notte-900 p-4 shadow-lg border-2 border-oro-300">
+            <p className="text-[22px] font-bold leading-snug">{a.titolo}</p>
+            <p className="text-[20px] leading-snug mt-1">{a.testo}</p>
+            <button onClick={() => invia({ t: 'aggiorna', c: 'avvisi', id: a.id, patch: { letto: true } })} className="mt-3 w-full min-h-[64px] rounded-2xl bg-inchiostro-800 text-white text-[22px] font-bold">Ho letto</button>
+          </div>
+        ) : null;
+      })()}
       <main id="contenuto" tabIndex={-1} className="flex-1 pb-sicura outline-none" aria-label="Contenuto principale">
         <AnimatePresence mode="wait">
           <motion.div key={schermata} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
@@ -141,7 +151,7 @@ export function App() {
               <button onClick={() => vai(v.id)} aria-current={schermata === v.id ? 'page' : undefined}
                 className={`w-full flex flex-col items-center gap-1 py-2.5 text-[14px] font-bold leading-tight ${schermata === v.id ? 'text-oro-300' : 'text-[var(--testo-tenue)]'}`}>
                 <Icona d={v.icona} />
-                {v.nome}
+                {me.semplice && v.id === 'rete' ? 'Le mie persone' : v.nome}
               </button>
             </li>
           )])}
