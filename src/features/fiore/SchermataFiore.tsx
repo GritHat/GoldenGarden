@@ -65,8 +65,8 @@ export function SchermataFiore() {
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:items-center">
-        <div>
+      <div className={semplice ? 'max-w-2xl mx-auto flex flex-col items-center' : 'lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:items-center'}>
+        <div className="w-full">
           <h1 className="font-serif text-[34px] leading-tight text-center">{mio ? 'Il tuo fiore' : `Il fiore di ${persona.nome}`}</h1>
           <p className="text-center text-[19px] text-[var(--testo-tenue)]">
             {aperti === 0 ? 'Oggi i petali aspettano il primo gesto' : aperti === petali.length ? 'Oggi è tutto fiorito!' : `${aperti} petali su ${petali.length} aperti oggi`}
