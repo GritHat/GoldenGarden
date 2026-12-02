@@ -7,7 +7,7 @@ import { obiettivo, pienezza, segniDelGiorno } from '../../core/petali';
 import { dettaglio } from '../../shell/nav';
 import { Fiore } from './Fiore';
 import { aiutantiOggi, fioriCurabili, mediaSettimana, petaliDi, striscia } from './logica';
-import { Avatar, BottoneMicrofono, SceltaGesti, segna, useConferma, useMicrofono } from './ui';
+import { Avatar, SceltaGesti, segna, useConferma, useMicrofono } from './ui';
 
 const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
 
@@ -40,7 +40,6 @@ export function SchermataFiore() {
         aria-label={mio ? 'Ho fatto… segna un gesto' : `Segna un gesto per ${persona.nome}`}>
         {mio ? 'Ho fatto…' : `Ha fatto…`}
       </motion.button>
-      <BottoneMicrofono ascolto={mic.ascolto} onClick={mic.avvia} grande />
     </div>
   );
 
@@ -98,7 +97,6 @@ export function SchermataFiore() {
                     </motion.button>
                   );
                 })}
-                <div className="flex items-center justify-center"><BottoneMicrofono ascolto={mic.ascolto} onClick={mic.avvia} grande /></div>
               </div>
             </div>
           )}

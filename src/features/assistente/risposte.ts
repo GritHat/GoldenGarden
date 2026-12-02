@@ -11,6 +11,7 @@ export type Meta = 'fiore' | 'rete' | 'giardino' | 'quartiere' | 'terapia';
 export type AzioneBottone =
   | { tipo: 'segna'; petalo: PetaloId; quantita: number }
   | { tipo: 'annulla' }
+  | { tipo: 'annullaSegno'; id: Id }
   | { tipo: 'vai'; schermata: Meta; id?: Id }
   | { tipo: 'dici'; frase: string }
   | { tipo: 'tel112' }
@@ -163,6 +164,10 @@ export function rispondi(intento: Intento, { stato, io, ora = new Date(), consig
       return rispostaOggi(stato, io, ora);
     case 'terapia':
       return rispostaTerapia(stato, io);
+    case 'apri': {
+      const nomi = { fiore: 'il tuo fiore', rete: 'le tue persone', giardino: 'il giardino', quartiere: 'il quartiere', terapia: 'la terapia' } as const;
+      return { testo: `Ecco ${nomi[intento.schermata]}.`, bottoni: [], naviga: { schermata: intento.schermata } };
+    }
     case 'segno':
       return rispostaSegno(intento.petalo, intento.quantita);
     case 'contatto':

@@ -102,11 +102,23 @@ function Pannello({ me, onChiudi }: { me: Persona; onChiudi: () => void }) {
     turno.current++;
     zitto();
     setVoci((vs) => [...vs, { id: nuovoId('v'), da: 'io', testo: f }]);
-    const r = rispondi(capisci(f), { stato, io: me.id, consigliExtra: extra.current, giro: giro.current++ });
+    const intento = capisci(f);
+    // "Ho bevuto un bicchiere d'acqua": il fiore si aggiorna subito (un passo in meno), con «Annulla» se ho capito male
+    if (intento.tipo === 'segno') {
+      const s: Segno = { id: nuovoId('s-'), persona: me.id, petalo: intento.petalo, quantita: intento.quantita, giorno: oggi(), at: Date.now(), da: me.id };
+      invia({ t: 'metti', c: 'segni', doc: s });
+      const p = PETALI.find((x) => x.id === intento.petalo)!;
+      dici({ testo: `Fatto! Ho segnato ${p.nome.toLowerCase()} nel tuo fiore: il petalo cresce.`, bottoni: [
+        { etichetta: 'Guarda il mio fiore', azione: { tipo: 'vai', schermata: 'fiore' }, tono: 'si' },
+        { etichetta: 'Annulla, ho sbagliato', azione: { tipo: 'annullaSegno', id: s.id }, tono: 'no' },
+      ] });
+      return;
+    }
+    const r = rispondi(intento, { stato, io: me.id, consigliExtra: extra.current, giro: giro.current++ });
     if (r.emergenza) { setEmergenza(r.emergenza); setAvvisati(null); }
     const nav = r.naviga;
     dici(r, nav ? () => chiudiE(() => vai(nav.schermata, nav.id)) : undefined);
-  }, [stato, me.id, dici, chiudiE]);
+  }, [stato, me.id, dici, chiudiE, invia]);
 
   const avvisaRete = () => {
     const persone = collegati(stato, me.id);
@@ -137,6 +149,11 @@ function Pannello({ me, onChiudi }: { me: Persona; onChiudi: () => void }) {
         dici({ testo: `Fatto! Ho segnato ${p.nome.toLowerCase()} nel tuo fiore. Il petalo cresce.`, bottoni: [] });
         break;
       }
+      case 'annullaSegno':
+        segnaUsato(v.id);
+        invia({ t: 'togli', c: 'segni', id: a.id });
+        dici({ testo: 'Ho tolto il segno. Il fiore è come prima.', bottoni: [] });
+        break;
       case 'annulla':
         segnaUsato(v.id);
         dici({ testo: 'Va bene, non segno niente.', bottoni: [] });

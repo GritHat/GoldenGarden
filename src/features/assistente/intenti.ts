@@ -16,6 +16,7 @@ export type Intento =
   | { tipo: 'contatto'; modo: 'chiama' | 'messaggio'; parole: string[] }
   | { tipo: 'compagnia'; bisogno: Bisogno }
   | { tipo: 'consiglio'; petalo: PetaloId | null }
+  | { tipo: 'apri'; schermata: 'fiore' | 'rete' | 'giardino' | 'quartiere' | 'terapia' }
   | { tipo: 'aiuto' }
   | { tipo: 'nonCapito' };
 
@@ -119,6 +120,13 @@ export function capisci(testo: string): Intento {
   // 1. Emergenza o crisi: si ferma tutto, solo 112.
   if (eCrisi(testo)) return { tipo: 'emergenza', crisi: true };
   if (eEmergenza(testo)) return { tipo: 'emergenza', crisi: false };
+
+  // 1b. Navigazione a voce: "apri il giardino", "portami alla terapia", "fammi vedere il mio fiore"
+  if (/\b(apri|aprimi|vai|andiamo|portami|mostra|mostrami|fammi vedere|torna)\b/.test(n)) {
+    const dove = /\bfior/.test(n) ? 'fiore' : /\bgiardin/.test(n) ? 'giardino' : /\bquartier|\bvicin|\bmappa/.test(n) ? 'quartiere'
+      : /\bterapi|\bmedic/.test(n) ? 'terapia' : /\brete\b|\bpersone\b|\bcontatti\b|\bfamiglia\b/.test(n) ? 'rete' : null;
+    if (dove) return { tipo: 'apri', schermata: dove };
+  }
 
   // 2. Domande su farmaci, integratori, vaccini, sintomi: risposta fissa. Nessuna interpretazione.
   //    Eccezione: chiedere orari o il testo del medico ("quando prendo la terapia") non è una domanda sui farmaci.

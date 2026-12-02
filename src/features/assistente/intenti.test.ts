@@ -136,3 +136,19 @@ describe('non capito', () => {
     expect(rispondi(capisci(f), { stato: statoIniziale(), io: 'franco' }).testo).toBe(NON_CAPITO);
   });
 });
+
+describe('comandi della barra «Parla»', () => {
+  it('gesti del fiore', () => {
+    expect(capisci("ho bevuto un bicchiere d'acqua")).toMatchObject({ tipo: 'segno', petalo: 'acqua' });
+    expect(capisci('ho mangiato una mela')).toMatchObject({ tipo: 'segno', petalo: 'fruttaVerdura' });
+  });
+  it('navigazione a voce', () => {
+    expect(capisci('apri il giardino')).toEqual({ tipo: 'apri', schermata: 'giardino' });
+    expect(capisci('portami alla terapia')).toEqual({ tipo: 'apri', schermata: 'terapia' });
+    expect(capisci('fammi vedere il mio fiore')).toEqual({ tipo: 'apri', schermata: 'fiore' });
+    expect(capisci('mostrami il quartiere')).toEqual({ tipo: 'apri', schermata: 'quartiere' });
+  });
+  it('emergenza prima di tutto, anche con "vai"', () => {
+    expect(capisci('aiuto sono caduto vai')).toMatchObject({ tipo: 'emergenza' });
+  });
+});
