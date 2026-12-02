@@ -172,7 +172,7 @@ export function SchermataQuartiere() {
   const mappa = (
     <div>
       {nonSolo}
-      <div className={`relative rounded-[28px] overflow-hidden border-4 border-white/80 shadow-[0_12px_40px_rgba(0,0,0,0.35)] h-[min(72vh,900px)] min-h-[360px]`}>
+      <div className={`relative rounded-[28px] overflow-hidden border-4 border-white/80 shadow-[0_12px_40px_rgba(0,0,0,0.35)] ${semplice ? 'h-[min(72vh,900px)] min-h-[360px]' : 'h-[52vh] min-h-[320px] lg:h-[calc(100vh-260px)] lg:min-h-[480px]'}`}>
         <Mappa persone={Object.values(stato.persone)} io={io} fili={d.fili} abbinamenti={d.abbinamenti} stabili={d.stabili}
           luoghiAccesi={d.luoghi} cartelli={d.cartelli} fuoco={d.fuoco} semplice={semplice} />
       </div>
@@ -251,13 +251,13 @@ export function SchermataQuartiere() {
   }
 
   return (
-    <section className="px-4 pt-2 pb-6 max-w-3xl mx-auto flex flex-col gap-5" aria-label="Il quartiere">
+    <section className="px-4 pt-2 pb-6 max-w-[1500px] mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-6" aria-label="Il quartiere">
       <div className="mb-4 lg:mb-0">
         <h1 className="font-serif text-[30px] lg:text-[36px] leading-tight mb-1">Il quartiere</h1>
         <p className="text-[18px] text-[var(--testo-tenue)] mb-3">Non sei solo: qui vicino c’è chi ha voglia della stessa cosa.</p>
         {mappa}
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 lg:pt-[92px]">
         {schede}
         <div className="rounded-3xl bg-notte-800/80 border border-white/10 p-4">
           <h2 className="font-serif text-[26px] mb-1">Cerco compagnia per…</h2>
