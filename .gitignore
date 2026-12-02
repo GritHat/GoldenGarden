@@ -7,3 +7,6 @@ android/.gradle/
 android/local.properties
 *.apk
 .env
+# fogli AIFA originali: contengono nomi commerciali, restano solo in locale
+docs/fonti/terapia/*.pdf
+docs/fonti/terapia/*.txt

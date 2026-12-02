@@ -1,5 +1,4 @@
-// SEGNAPOSTO — sostituito dall'agente "fiore".
-export function SchermataFiore() { return <div className="p-6">Fiore (in costruzione)</div>; }
-export function SchermataGiardino() { return <div className="p-6">Giardino (in costruzione)</div>; }
-/** Montato sempre: controlla i petali grigi e avvisa il network con un consiglio da fonte ufficiale. */
-export function ServiziFiore() { return null; }
+// Funzione "fiore": il fiore a 5 petali, il giardino del network, gli avvisi dei petali grigi.
+export { SchermataFiore } from './SchermataFiore';
+export { SchermataGiardino } from './SchermataGiardino';
+export { ServiziFiore } from './ServiziFiore';

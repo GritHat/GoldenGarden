@@ -5,6 +5,7 @@ import { impostaIo, useIo } from '../core/io';
 import type { Persona } from '../core/model';
 import { useSchermata, vai, type Schermata } from './nav';
 import { Avvertenza } from './Sicurezza';
+import { BannerApp } from './BannerApp';
 import { SchermataFiore, SchermataGiardino, ServiziFiore } from '../features/fiore';
 import { SchermataRete, ServiziRete } from '../features/rete';
 import { SchermataTerapia } from '../features/terapia';
@@ -52,6 +53,7 @@ function ScegliChi() {
         ))}
         <button onClick={nuova} className="rounded-2xl border-2 border-dashed border-white/25 px-4 py-5 text-[20px]">+ Sono nuovo</button>
       </div>
+      <BannerApp />
       <Avvertenza />
     </main>
   );
@@ -102,6 +104,7 @@ export function App() {
         </button>
       </header>
 
+      <BannerApp />
       <main className="flex-1 pb-sicura">
         <AnimatePresence mode="wait">
           <motion.div key={schermata} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>

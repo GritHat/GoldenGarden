@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Il computer della demo serve l'app in http nella rete locale -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
