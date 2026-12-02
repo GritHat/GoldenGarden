@@ -19,27 +19,27 @@ export type DefPetalo = {
 
 export const PETALI: DefPetalo[] = [
   {
-    id: 'fruttaVerdura', nome: 'Frutta e verdura', breve: 'Frutta e verdura', unita: 'porzioni', passo: 1, obiettivo: 5, colore: '#5BC27A', icona: '🥕',
+    id: 'fruttaVerdura', nome: 'Frutta e verdura', breve: 'Frutta e verdura', unita: 'porzioni', passo: 1, obiettivo: 5, colore: '#7FA66C', icona: '🥕',
     fonte: { nome: 'CREA, Linee guida per una sana alimentazione 2018', url: 'https://www.crea.gov.it/web/alimenti-e-nutrizione/-/linee-guida-per-una-sana-alimentazione-2018' },
     parole: [/frutt/, /verdur/, /insalat/, /mela|pera|arancia|banana|carot|pomodor|zucchin|spinac|broccol|finocch/],
   },
   {
-    id: 'acqua', nome: 'Acqua', breve: 'Acqua', unita: 'bicchieri', passo: 1, obiettivo: 8, colore: '#4FB3E8', icona: '💧',
+    id: 'acqua', nome: 'Acqua', breve: 'Acqua', unita: 'bicchieri', passo: 1, obiettivo: 8, colore: '#6FA3BD', icona: '💧',
     fonte: { nome: 'CREA, Linee guida 2018 — «Bevi ogni giorno acqua in abbondanza»', url: 'https://www.crea.gov.it/web/alimenti-e-nutrizione/-/linee-guida-per-una-sana-alimentazione-2018' },
     parole: [/acqua/, /bevut|bere|bicchier/],
   },
   {
-    id: 'cerealiLegumi', nome: 'Cereali e legumi', breve: 'Cereali, legumi', unita: 'porzioni', passo: 1, obiettivo: 3, colore: '#E0B25A', icona: '🌾',
+    id: 'cerealiLegumi', nome: 'Cereali e legumi', breve: 'Cereali, legumi', unita: 'porzioni', passo: 1, obiettivo: 3, colore: '#D99A5F', icona: '🌾',
     fonte: { nome: 'CREA, Linee guida 2018 — cereali integrali e legumi', url: 'https://www.crea.gov.it/web/alimenti-e-nutrizione/-/linee-guida-per-una-sana-alimentazione-2018' },
     parole: [/legum|fagiol|ceci|lenticch|pisell/, /pane|pasta|riso|cereal|orzo|farro|integral/],
   },
   {
-    id: 'movimento', nome: 'Movimento', breve: 'Movimento', unita: 'minuti', passo: 10, obiettivo: 30, colore: '#F08A5D', icona: '🚶',
+    id: 'movimento', nome: 'Movimento', breve: 'Movimento', unita: 'minuti', passo: 10, obiettivo: 30, colore: '#D0734C', icona: '🚶',
     fonte: { nome: 'OMS, Linee guida su attività fisica 2020 (Ministero della Salute)', url: 'https://www.salute.gov.it/new/it/tema/attivita-fisica/' },
     parole: [/cammin|passeggi|movimento|ginnastic|ballat|bicicl|scale|esercizi/],
   },
   {
-    id: 'terapia', nome: 'Terapia', breve: 'Terapia', unita: 'volte', passo: 1, obiettivo: 1, colore: '#B48CF2', icona: '💊',
+    id: 'terapia', nome: 'Terapia', breve: 'Terapia', unita: 'volte', passo: 1, obiettivo: 1, colore: '#9C84C4', icona: '💊',
     fonte: { nome: 'Indicazioni del proprio medico (testo del medico)', url: '' },
     parole: [/terapi|medicin|pastigl|compress|pillol/],
   },

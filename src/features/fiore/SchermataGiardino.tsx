@@ -235,7 +235,7 @@ export function SchermataGiardino() {
             const p = stato.persone[id];
             const { x, y, k } = pos[id];
             const media = mediaSettimana(stato, id);
-            const sc = scala * k * (0.8 + 0.3 * media) * (visibili.length > 9 ? 0.7 : visibili.length > 6 ? 0.82 : 0.92) * (id === io && largo ? 1.45 : 1);
+            const sc = scala * k * (0.8 + 0.3 * media) * (visibili.length > 9 ? 0.7 : visibili.length > 6 ? 0.82 : 0.92) * (id === io && largo ? 1.15 : 1);
             const nome = id === io ? `${p.nome} (tu)` : p.nome;
             const lw = nome.length * fs * 0.55 + 28;
             return (
