@@ -339,7 +339,7 @@ function ToastMessaggi({ io }: { io: Id }) {
           </div>
           {toast.tipo === 'vocale' && toast.audio ? (
             <div className="mt-3 flex items-center gap-3">
-              <div className="flex-1" onClick={ascolta}><Lettore src={toast.audio} durata={toast.durata} label={`Ascolta il vocale di ${da.nome}`} /></div>
+              <div className="flex-1"><Lettore src={toast.audio} durata={toast.durata} label={`Ascolta il vocale di ${da.nome}`} onFine={ascolta} /></div>
               <Bottone tono="scuro" onClick={() => setToast(null)} label="Chiudi l'avviso">Chiudi</Bottone>
             </div>
           ) : (

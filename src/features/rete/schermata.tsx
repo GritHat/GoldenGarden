@@ -48,7 +48,6 @@ export function SchermataRete() {
   const [invita, setInvita] = useState(false);
   const lista = useMemo(() => (io ? collegati(stato, io) : []), [stato, io]);
   if (!io || !me) return null;
-  if (me.semplice) return <ReteSemplice me={me} />;
 
   const nonLetti = (da: Id) => Object.values(stato.messaggi).filter((m) => m.da === da && m.a === io && !m.letto).length;
   const n = lista.length;
@@ -69,8 +68,8 @@ export function SchermataRete() {
 
   return (
     <section className="px-4 pt-2 pb-6 max-w-2xl mx-auto">
-      <h1 className="font-serif text-[32px] leading-tight">La mia rete</h1>
-      <p className="text-[19px] text-[var(--testo-tenue)]">Tocca una persona per mandarle un vocale, un promemoria o chiamarla.</p>
+      <h1 className={`font-serif ${me.semplice ? 'text-[36px] text-center' : 'text-[32px]'} leading-tight`}>{me.semplice ? 'Non sei solo' : 'La mia rete'}</h1>
+      <p className={`${me.semplice ? 'text-[22px] text-center' : 'text-[19px]'} text-[var(--testo-tenue)]`}>{me.semplice ? `${n} ${n === 1 ? 'persona ti è vicina' : 'persone ti sono vicine'}: ogni filo d’oro è una di loro.` : 'Tocca una persona per mandarle un vocale, un promemoria o chiamarla.'}</p>
 
       <div className={`relative w-full max-w-[520px] mx-auto ${piccola ? 'aspect-[25/18]' : 'aspect-square'} mt-2 select-none`}>
         <div className="absolute inset-[12%] rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,211,110,.12) 0%, rgba(255,211,110,0) 70%)' }} />
@@ -110,6 +109,7 @@ export function SchermataRete() {
         {n === 0 && <p className="absolute inset-x-0 bottom-6 text-center text-[19px] text-[var(--testo-tenue)]">La tua rete è ancora vuota. Aggiungi qualcuno!</p>}
       </div>
 
+      {me.semplice ? <ReteSemplice me={me} /> : (<>
       <ul className="mt-10 grid gap-1.5 text-[16px] text-[var(--testo-tenue)]" aria-label="Come leggere la rete">
         <li><span className="inline-block w-8 h-[5px] rounded bg-oro-300 align-middle mr-2" />Filo d’oro: una persona della tua rete. Più è spesso, più il legame è forte.</li>
         <li><span className="inline-block w-8 border-t-2 border-dashed border-oro-300/60 align-middle mr-2" />Tratteggio: queste persone si conoscono anche tra loro.</li>
@@ -127,6 +127,8 @@ export function SchermataRete() {
           <ListaPromemoria lista={perMe} io={io} mostraDa />
         </div>
       )}
+
+      </>)}
 
       <PannelloPersona id={scelta} onChiudi={() => setScelta(null)} />
       <AggiungiAllaRete aperto={aggiungi} onChiudi={() => setAggiungi(false)} />
@@ -318,7 +320,7 @@ function ListaMessaggi({ lista, io }: { lista: Messaggio[]; io: Id }) {
         return (
           <li key={m.id} className={`rounded-2xl p-3 border ${mio ? 'bg-notte-700 border-white/10 ml-8' : 'bg-carta-50/5 border-oro-300/30 mr-8'} ${!mio && !m.letto ? 'ring-2 ring-oro-300/70' : ''}`}>
             <p className="text-[15px] text-[var(--testo-tenue)] mb-1">{mio ? 'Tu' : stato.persone[m.da]?.nome}, {quando(m.at)}{!mio && !m.letto ? ' · nuovo' : ''}</p>
-            {m.tipo === 'vocale' && m.audio && <div onClick={() => segnaLetto(m)}><Lettore src={m.audio} durata={m.durata} /></div>}
+            {m.tipo === 'vocale' && m.audio && <Lettore src={m.audio} durata={m.durata} onFine={() => segnaLetto(m)} />}
             {m.testo && (
               <div className="flex items-start gap-2 mt-1">
                 <p className="text-[19px] flex-1">{m.testo}</p>
@@ -444,7 +446,8 @@ function ReteSemplice({ me }: { me: Persona }) {
   const contatti = collegati(stato, me.id).slice(0, 3);
   const [vocalePer, setVocalePer] = useState<Persona | null>(null);
   const [inviato, setInviato] = useState('');
-  const nonLetti = (da: Id) => Object.values(stato.messaggi).filter((m) => m.da === da && m.a === me.id && !m.letto).sort((a, b) => b.at - a.at);
+  const ultimi = (da: Id) => Object.values(stato.messaggi).filter((m) => m.da === da && m.a === me.id).sort((a, b) => b.at - a.at);
+  const segnaLetto = (m: Messaggio) => { if (!m.letto) invia({ t: 'aggiorna', c: 'messaggi', id: m.id, patch: { letto: true } }); };
   const perMe = Object.values(stato.promemoria).filter((p) => p.per === me.id && p.attivo);
   const demo = demoAttiva();
   return (
@@ -453,7 +456,7 @@ function ReteSemplice({ me }: { me: Persona }) {
       {inviato && <p role="status" className="mt-3 rounded-2xl bg-[#2FB765]/25 border border-[#2FB765] px-4 py-3 text-[24px] font-bold text-center">✓ {inviato}</p>}
       <ul className="mt-4 space-y-5">
         {contatti.map(({ persona: p }, i) => {
-          const nuovi = nonLetti(p.id);
+          const nuovi = ultimi(p.id);
           return (
             <motion.li key={p.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 * i }}
               className="rounded-[32px] bg-notte-700 border-2 border-oro-300/30 p-5 shadow-[0_0_40px_rgba(255,211,110,.12)]">
@@ -466,10 +469,10 @@ function ReteSemplice({ me }: { me: Persona }) {
               </div>
               {nuovi[0] && (
                 <div className="mt-4 rounded-2xl bg-carta-50 text-notte-900 p-3">
-                  <p className="text-[22px] font-bold mb-2">{p.nome} ti ha lasciato un messaggio</p>
+                  <p className="text-[22px] font-bold mb-2">{!nuovi[0].letto && <span className="mr-2 rounded-full bg-oro-300 px-2 py-0.5 text-[16px]">Nuovo</span>}{p.nome} ti ha lasciato un messaggio · {quando(nuovi[0].at)}</p>
                   {nuovi[0].audio
-                    ? <div onClick={() => invia({ t: 'aggiorna', c: 'messaggi', id: nuovi[0].id, patch: { letto: true } })}><Lettore src={nuovi[0].audio} durata={nuovi[0].durata} label={`Ascolta ${p.nome}`} /></div>
-                    : <Bottone tono="oro" grande className="w-full" onClick={() => { parla(nuovi[0].testo ?? ''); invia({ t: 'aggiorna', c: 'messaggi', id: nuovi[0].id, patch: { letto: true } }); }}>🔊 Ascolta</Bottone>}
+                    ? <Lettore src={nuovi[0].audio} durata={nuovi[0].durata} label={`Ascolta ${p.nome}`} onFine={() => segnaLetto(nuovi[0])} />
+                    : <Bottone tono="oro" grande className="w-full" onClick={() => { parla(nuovi[0].testo ?? ''); segnaLetto(nuovi[0]); }}>🔊 Ascolta</Bottone>}
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3 mt-4">
