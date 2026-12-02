@@ -35,3 +35,49 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   outline: 3px solid #FFD36E; outline-offset: 3px;
 }
 .pb-sicura { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
+
+/* ---------- Tema chiaro (Material 3, toni caldi) ----------
+   Superficie #FFFBF5, contenitori #F6EFE4/#EFE6D8, testo #1F1B16, testo secondario #4E4639 (contrasto AA),
+   accento ambra #7A5900 per il testo, oro pieno #FFD36E per i bottoni con testo scuro. */
+:root { --filo: #FFD36E; --filo-alone: rgba(255, 211, 110, .35); }
+html.chiaro {
+  --testo-tenue: #4E4639;
+  --filo: #1E6FD9;            /* fili azzurri di giorno: ben visibili su chiaro e sul verde */
+  --filo-alone: rgba(30, 111, 217, .22);
+  color-scheme: light;
+}
+html.chiaro body { background: #FFFBF5; color: #1F1B16; }
+html.chiaro .bg-notte-900, html.chiaro .bg-notte-900\/95, html.chiaro .bg-notte-900\/80 { background-color: #FFFBF5; }
+html.chiaro nav.bg-notte-900\/95 { background-color: rgba(246, 239, 228, .97); }
+html.chiaro .bg-notte-800, html.chiaro .bg-notte-800\/80 { background-color: #F6EFE4; }
+html.chiaro .bg-notte-700 { background-color: #EFE6D8; }
+html.chiaro .bg-notte-600 { background-color: #E6DBC9; }
+html.chiaro .to-notte-800 { --tw-gradient-to: #F6EFE4 var(--tw-gradient-to-position); }
+html.chiaro .via-notte-700 { --tw-gradient-via: #EFE6D8; }
+html.chiaro .from-notte-900 { --tw-gradient-from: #FFFBF5 var(--tw-gradient-from-position); --tw-gradient-to: rgb(255 251 245 / 0) var(--tw-gradient-to-position); }
+html.chiaro .text-carta-50, html.chiaro .text-carta-50\/90, html.chiaro .text-carta-50\/85 { color: #1F1B16; }
+html.chiaro .text-carta-50\/50 { color: #4E4639; }
+html.chiaro .text-oro-300 { color: #7A5900; }
+html.chiaro .bg-oro-300 .text-oro-300, html.chiaro .bg-oro-300.text-oro-300 { color: #1F1B16; }
+html.chiaro [class*="border-white"] { border-color: rgba(31, 27, 22, .16); }
+html.chiaro .border-oro-300\/30, html.chiaro .border-oro-300\/60, html.chiaro .border-oro-300\/50 { border-color: rgba(122, 89, 0, .45); }
+html.chiaro .bg-white\/10 { background-color: rgba(31, 27, 22, .06); }
+html.chiaro .bg-black\/60, html.chiaro .bg-black\/55, html.chiaro .bg-black\/50 { background-color: rgba(255, 251, 245, .92); color: #1F1B16; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+html.chiaro .ring-notte-900 { --tw-ring-color: #FFFBF5; }
+html.chiaro .border-notte-900 { border-color: #FFFBF5; }
+html.chiaro .bg-carta-50 { background-color: #FFF1D0; } /* "carta": contenitore ambra chiaro */
+html.chiaro .shadow-2xl, html.chiaro [class*="shadow-["] { --tw-shadow-color: rgba(0,0,0,.12); }
+
+/* Alto contrasto: testi secondari pieni, bordi marcati */
+html.contrasto { --testo-tenue: #E8ECF8; }
+html.contrasto.chiaro { --testo-tenue: #1F1B16; }
+html.contrasto [class*="border-white"] { border-color: currentColor; }
+
+/* Animazioni ridotte su richiesta (oltre a prefers-reduced-motion) */
+html.senza-animazioni *, html.senza-animazioni *::before, html.senza-animazioni *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
+}
+
+/* Collegamento "salta al contenuto" per tastiera e screen reader */
+.salta { position: absolute; left: 8px; top: -60px; z-index: 100; background: #FFD36E; color: #0B1020; padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 18px; }
+.salta:focus { top: 8px; }

@@ -1,6 +1,7 @@
 // Il giardino: i fiori del mio network in un prato notturno, collegati da fili d'oro sotto terra.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useAspetto } from '../../core/aspetto';
 import { useRete } from '../../core/rete';
 import { useIo } from '../../core/io';
 import type { Id } from '../../core/model';
@@ -29,6 +30,8 @@ export function SchermataGiardino() {
   const io = useIo()!;
   const { ref, w } = useLarghezza();
   const [aperto, setAperto] = useState<Id | null>(null);
+  const notte = useAspetto().tema === 'scuro';
+  const FILO = notte ? '#FFD36E' : '#1E6FD9';
   const ids = useMemo(() => {
     const n = network(stato, io);
     // io al centro della prima fila
@@ -101,13 +104,13 @@ export function SchermataGiardino() {
         <svg viewBox={`0 0 ${VW} ${VH}`} className="block w-full h-auto" role="group" aria-label={`Giardino con ${ids.length} fiori`}>
           <defs>
             <linearGradient id="g-cielo" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#070B18" />
-              <stop offset="0.6" stopColor="#1B2452" />
-              <stop offset="1" stopColor="#4A3F6E" />
+              <stop offset="0" stopColor={notte ? '#070B18' : '#9FD4F5'} />
+              <stop offset="0.6" stopColor={notte ? '#1B2452' : '#CBE8FA'} />
+              <stop offset="1" stopColor={notte ? '#4A3F6E' : '#F3F9EC'} />
             </linearGradient>
             <linearGradient id="g-prato" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#1E4A3A" />
-              <stop offset="1" stopColor="#0C2219" />
+              <stop offset="0" stopColor={notte ? '#1E4A3A' : '#9ED07F'} />
+              <stop offset="1" stopColor={notte ? '#0C2219' : '#6FB35A'} />
             </linearGradient>
             <radialGradient id="g-luna"><stop offset="0" stopColor="#FFF4CF" /><stop offset="1" stopColor="#FFD36E" /></radialGradient>
             <radialGradient id="g-bagliore"><stop offset="0" stopColor="#FFB547" stopOpacity="0.35" /><stop offset="1" stopColor="#FFB547" stopOpacity="0" /></radialGradient>
@@ -115,15 +118,22 @@ export function SchermataGiardino() {
           </defs>
           <rect width={VW} height={VH} fill="url(#g-cielo)" />
           <ellipse cx={VW / 2} cy={orizzonte} rx={VW * 0.7} ry={120} fill="url(#g-bagliore)" />
-          {stelle.map((s, i) => (
+          {notte && stelle.map((s, i) => (
             <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#FFF4CF">
               <animate attributeName="opacity" values="0.2;1;0.2" dur={`${s.d}s`} repeatCount="indefinite" />
             </circle>
           ))}
-          <circle cx={VW - 90} cy={80} r={34} fill="url(#g-luna)" />
-          <circle cx={VW - 76} cy={70} r={30} fill="#0E1430" opacity="0.9" />
+          {notte ? (<>
+            <circle cx={VW - 90} cy={80} r={34} fill="url(#g-luna)" />
+            <circle cx={VW - 76} cy={70} r={30} fill="#0E1430" opacity="0.9" />
+          </>) : (<>
+            <circle cx={VW - 100} cy={86} r={60} fill="#FFE9A8" opacity="0.45" />
+            <circle cx={VW - 100} cy={86} r={38} fill="#FFD36E" />
+            <ellipse cx={170} cy={92} rx={70} ry={22} fill="#FFFFFF" opacity="0.9" />
+            <ellipse cx={215} cy={78} rx={46} ry={22} fill="#FFFFFF" opacity="0.9" />
+          </>)}
           {/* colline */}
-          <path d={`M0 ${orizzonte + 20} Q ${VW * 0.25} ${orizzonte - 50} ${VW * 0.5} ${orizzonte + 10} T ${VW} ${orizzonte - 10} V ${VH} H 0 Z`} fill="#15342F" />
+          <path d={`M0 ${orizzonte + 20} Q ${VW * 0.25} ${orizzonte - 50} ${VW * 0.5} ${orizzonte + 10} T ${VW} ${orizzonte - 10} V ${VH} H 0 Z`} fill={notte ? '#15342F' : '#B7DD94'} />
           <path d={`M0 ${orizzonte + 60} Q ${VW * 0.3} ${orizzonte + 10} ${VW * 0.62} ${orizzonte + 55} T ${VW} ${orizzonte + 40} V ${VH} H 0 Z`} fill="url(#g-prato)" />
 
           {/* fili d'oro: i rami (da me verso gli altri) sono raggi luminosi; i legami tra loro sono tratteggi tenui */}
@@ -137,17 +147,17 @@ export function SchermataGiardino() {
             const d = `M ${a.x} ${a.y + 6} Q ${mx + ox} ${my + oy + 6} ${b.x} ${b.y + 6}`;
             return ramo ? (
               <g key={f.id}>
-                <path d={d} stroke="#050A10" strokeOpacity="0.45" strokeWidth={7 + f.forza * 3} fill="none" strokeLinecap="round" />
-                <path d={d} stroke="#FFD36E" strokeOpacity={0.6 + f.forza * 0.4} strokeWidth={2.5 + f.forza * 3.5} fill="none" strokeLinecap="round" filter="url(#g-glow)" />
+                <path d={d} stroke={notte ? '#050A10' : '#FFFFFF'} strokeOpacity={notte ? 0.45 : 0.7} strokeWidth={7 + f.forza * 3} fill="none" strokeLinecap="round" />
+                <path d={d} stroke={FILO} strokeOpacity={0.6 + f.forza * 0.4} strokeWidth={2.5 + f.forza * 3.5} fill="none" strokeLinecap="round" filter="url(#g-glow)" />
                 <path d={d} stroke="#FFF3C9" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeDasharray="2 18">
                   <animate attributeName="stroke-dashoffset" values="40;0" dur="2.4s" repeatCount="indefinite" />
                 </path>
               </g>
             ) : (
-              <path key={f.id} d={d} stroke="#FFD36E" strokeOpacity="0.4" strokeWidth="2" strokeDasharray="4 8" fill="none" strokeLinecap="round" />
+              <path key={f.id} d={d} stroke={FILO} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="4 8" fill="none" strokeLinecap="round" />
             );
           })}
-          {visibili.map((id) => <circle key={`r-${id}`} cx={pos[id].x} cy={pos[id].y + 6} r={id === io ? 8 : 5} fill="#FFD36E" filter="url(#g-glow)" />)}
+          {visibili.map((id) => <circle key={`r-${id}`} cx={pos[id].x} cy={pos[id].y + 6} r={id === io ? 8 : 5} fill={FILO} filter="url(#g-glow)" />)}
 
           {/* fiori, dal fondo al davanti */}
           {[...visibili].sort((x, y) => pos[x].y - pos[y].y).map((id, i) => {
@@ -162,17 +172,17 @@ export function SchermataGiardino() {
                 aria-label={`Fiore di ${p.nome}: fioritura di oggi ${Math.round(fioritura(stato, id) * 100)}%. Apri`}
                 onClick={() => setAperto(id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAperto(id); } }}>
                 <rect x={-70} y={-230 * k} width={140} height={230 * k + 40} fill="transparent" />
-                <ellipse cx="0" cy="6" rx={50 * k} ry={10 * k} fill="#06140F" opacity="0.6" />
+                <ellipse cx="0" cy="6" rx={50 * k} ry={10 * k} fill={notte ? '#06140F' : '#4E8A3E'} opacity={notte ? 0.6 : 0.35} />
                 <g transform={`scale(${sc.toFixed(3)})`}><FioreG pien={pienezza(stato, id)} crescita={media} dettaglio="mini" fase={i * 1.7} /></g>
                 <g transform={`translate(0 ${30 * k}) scale(${Math.sqrt(k).toFixed(3)})`}>
-                  <rect x={-lw / 2} y={-fs * 0.85} width={lw} height={fs * 1.45} rx={fs * 0.72} fill="#0B1020" fillOpacity="0.78" stroke={id === io ? '#FFD36E' : p.colore} strokeOpacity="0.8" strokeWidth="2" />
-                  <text x="0" y={fs * 0.15} textAnchor="middle" fontSize={fs} fontWeight="700" fill="#FBF5E9">{nome}</text>
+                  <rect x={-lw / 2} y={-fs * 0.85} width={lw} height={fs * 1.45} rx={fs * 0.72} fill={notte ? '#0B1020' : '#FFFFFF'} fillOpacity={notte ? 0.78 : 0.95} stroke={id === io ? (notte ? '#FFD36E' : '#7A5900') : p.colore} strokeOpacity="0.8" strokeWidth="2" />
+                  <text x="0" y={fs * 0.15} textAnchor="middle" fontSize={fs} fontWeight="700" fill={notte ? '#FBF5E9' : '#1F1B16'}>{nome}</text>
                 </g>
               </g>
             );
           })}
 
-          {lucciole.map((l, i) => (
+          {notte && lucciole.map((l, i) => (
             <circle key={i} r="2.6" fill="#FFE9A8" filter="url(#g-glow)">
               <animateMotion dur={`${l.d}s`} repeatCount="indefinite" path={`M ${l.x} ${l.y} q 30 -40 60 0 t -60 10 z`} />
               <animate attributeName="opacity" values="0;1;0" dur={`${l.d / 2}s`} repeatCount="indefinite" />

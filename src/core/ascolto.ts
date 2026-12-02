@@ -31,7 +31,10 @@ const spiegazione = (errore: string): string | undefined => ({
     : 'Il browser blocca il microfono su questo indirizzo. Apri Giardino con https:// (npm run dev:https) oppure usa l’app Android.',
   'service-not-allowed': 'Il riconoscimento vocale non è disponibile in questo browser. Prova con Chrome o con l’app Android, oppure scrivi.',
   'audio-capture': 'Non trovo un microfono collegato.',
-  network: 'Il riconoscimento vocale del browser ha bisogno di Internet. Puoi scrivere la frase.',
+  // Chromium, Brave e altri browser senza i servizi vocali di Google rispondono "network" anche se Internet c'è
+  network: navigator.onLine
+    ? 'Questo browser non ha il riconoscimento vocale (succede con Chromium, Brave, Opera). Usa Google Chrome o Microsoft Edge, oppure l’app Android. Intanto puoi scrivere la frase.'
+    : 'Il riconoscimento vocale ha bisogno di Internet. Intanto puoi scrivere la frase.',
   'language-not-supported': 'L’italiano non è disponibile per la voce in questo browser.',
 } as Record<string, string>)[errore];
 

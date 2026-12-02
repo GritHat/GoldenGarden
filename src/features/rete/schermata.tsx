@@ -26,9 +26,9 @@ function FiloOro({ d, forza, i, vivo }: { d: string; forza: number; i: number; v
   const w = 1.5 + forza * 6;
   return (
     <g>
-      <motion.path d={d} fill="none" stroke="rgba(255,211,110,.35)" strokeWidth={w * 3.2} strokeLinecap="round" style={{ filter: 'blur(5px)' }}
+      <motion.path d={d} fill="none" style={{ stroke: 'var(--filo-alone)', filter: 'blur(5px)' }} strokeWidth={w * 3.2} strokeLinecap="round"
         initial={{ pathLength: reduce ? 1 : 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1.1, delay: 0.15 * i, ease: 'easeInOut' }} />
-      <motion.path d={d} fill="none" stroke="#FFD36E" strokeWidth={w} strokeLinecap="round"
+      <motion.path d={d} fill="none" style={{ stroke: 'var(--filo)' }} strokeWidth={w} strokeLinecap="round"
         initial={{ pathLength: reduce ? 1 : 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1.1, delay: 0.15 * i, ease: 'easeInOut' }} />
       {!reduce && (
         <motion.path d={d} fill="none" stroke="#FFF3C9" strokeWidth={Math.max(1.2, w * 0.55)} strokeLinecap="round" strokeDasharray="2 22"
@@ -68,7 +68,10 @@ export function SchermataRete() {
 
   return (
     <section className="px-4 pt-2 pb-6 max-w-2xl mx-auto">
-      <h1 className={`font-serif ${me.semplice ? 'text-[36px] text-center' : 'text-[32px]'} leading-tight`}>{me.semplice ? 'Non sei solo' : 'La mia rete'}</h1>
+      {me.semplice && <ReteSemplice me={me} />}
+      {me.semplice
+        ? <h2 className="font-serif text-[34px] text-center leading-tight mt-10">Non sei solo</h2>
+        : <h1 className="font-serif text-[32px] leading-tight">La mia rete</h1>}
       <p className={`${me.semplice ? 'text-[22px] text-center' : 'text-[19px]'} text-[var(--testo-tenue)]`}>{me.semplice ? `${n} ${n === 1 ? 'persona ti è vicina' : 'persone ti sono vicine'}: ogni filo d’oro è una di loro.` : 'Tocca una persona per mandarle un vocale, un promemoria o chiamarla.'}</p>
 
       <div className={`relative w-full max-w-[520px] mx-auto ${piccola ? 'aspect-[25/18]' : 'aspect-square'} mt-2 select-none`}>
@@ -76,7 +79,7 @@ export function SchermataRete() {
         <svg viewBox={`0 ${VY} ${LATO} ${VH}`} className="absolute inset-0 w-full h-full" aria-hidden>
           {/* fili tra le persone della mia rete (si conoscono tra loro) */}
           {tra.map((t) => (
-            <line key={t.id} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} stroke="rgba(255,211,110,.45)" strokeWidth={1.5 + t.forza * 2} strokeDasharray="3 7" strokeLinecap="round" />
+            <line key={t.id} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} style={{ stroke: 'var(--filo)' }} strokeOpacity={0.6} strokeWidth={1.5 + t.forza * 2} strokeDasharray="3 7" strokeLinecap="round" />
           ))}
           {nodi.map((o, i) => <FiloOro key={o.filo.id} d={retta(C, CY, o.x, o.y)} forza={o.filo.forza} i={i} vivo={online.includes(o.persona.id)} />)}
         </svg>
@@ -109,10 +112,10 @@ export function SchermataRete() {
         {n === 0 && <p className="absolute inset-x-0 bottom-6 text-center text-[19px] text-[var(--testo-tenue)]">La tua rete è ancora vuota. Aggiungi qualcuno!</p>}
       </div>
 
-      {me.semplice ? <ReteSemplice me={me} /> : (<>
+      {!me.semplice && (<>
       <ul className="mt-10 grid gap-1.5 text-[16px] text-[var(--testo-tenue)]" aria-label="Come leggere la rete">
-        <li><span className="inline-block w-8 h-[5px] rounded bg-oro-300 align-middle mr-2" />Filo d’oro: una persona della tua rete. Più è spesso, più il legame è forte.</li>
-        <li><span className="inline-block w-8 border-t-2 border-dashed border-oro-300/60 align-middle mr-2" />Tratteggio: queste persone si conoscono anche tra loro.</li>
+        <li><span className="inline-block w-8 h-[5px] rounded align-middle mr-2" style={{ background: 'var(--filo)' }} aria-hidden />Filo: una persona della tua rete. Più è spesso, più il legame è forte.</li>
+        <li><span className="inline-block w-8 border-t-2 border-dashed align-middle mr-2" style={{ borderColor: 'var(--filo)' }} aria-hidden />Tratteggio: queste persone si conoscono anche tra loro.</li>
         <li><span className="inline-block w-3 h-3 rounded-full bg-foglia-400 align-middle mr-2 ml-2.5" /><span className="ml-2.5">Puntino verde: è collegata adesso.</span> Tocca un volto per scriverle o chiamarla.</li>
       </ul>
 

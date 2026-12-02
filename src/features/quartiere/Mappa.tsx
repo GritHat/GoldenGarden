@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Persona } from '../../core/model';
+import { useAspetto } from '../../core/aspetto';
 import { LUOGHI, type LuogoId } from '../../data/quartiere-luoghi';
 import {
   CENTRO_LUOGO, STAGNO, STRADE, SUOLO, SUOLO_LUOGHI, costruisciScena, curva, inquadra, type Elemento, type P,
@@ -37,24 +38,24 @@ const STILE = `
 @media (prefers-reduced-motion: reduce) { .q-flusso, .q-pulsa, .q-f1, .q-f2, .q-f3 { animation: none; } }
 `;
 
-const Sfondo = memo(function Sfondo({ scena, accesi, importanti }: { scena: Elemento[]; accesi: LuogoId[]; importanti: Set<string> }) {
+const Sfondo = memo(function Sfondo({ scena, accesi, importanti, notte }: { scena: Elemento[]; accesi: LuogoId[]; importanti: Set<string>; notte: boolean }) {
   return (
     <g>
-      <polygon points={SUOLO} fill="#CFE6B4" />
-      {STRADE.map((s, i) => <polygon key={i} points={s} fill="#EDE6D6" />)}
+      <polygon points={SUOLO} fill={notte ? '#0E1529' : '#CFE6B4'} />
+      {STRADE.map((s, i) => <polygon key={i} points={s} fill={notte ? '#0A0F1E' : '#EDE6D6'} />)}
       {SUOLO_LUOGHI.map((l) => (
-        <polygon key={l.id} points={l.poly} fill={LUOGHI[l.id].colore} fillOpacity={accesi.includes(l.id) ? 0.55 : 0.28}
+        <polygon key={l.id} points={l.poly} fill={LUOGHI[l.id].colore} fillOpacity={accesi.includes(l.id) ? (notte ? 0.35 : 0.55) : (notte ? 0.12 : 0.28)}
           stroke={LUOGHI[l.id].colore} strokeOpacity={accesi.includes(l.id) ? 1 : 0.5} strokeWidth={accesi.includes(l.id) ? 4 : 1.5} style={{ transition: 'all .8s' }} />
       ))}
-      <ellipse cx={STAGNO.c.x} cy={STAGNO.c.y} rx={STAGNO.rx} ry={STAGNO.ry} fill="#8FCDEB" stroke="#5FA8CF" strokeWidth={1.5} />
+      <ellipse cx={STAGNO.c.x} cy={STAGNO.c.y} rx={STAGNO.rx} ry={STAGNO.ry} fill={notte ? '#163A55' : '#8FCDEB'} stroke={notte ? '#2C5D7E' : '#5FA8CF'} strokeWidth={1.5} />
       <ellipse cx={STAGNO.c.x - 10} cy={STAGNO.c.y - 4} rx={12} ry={3} fill="#FFFFFF" opacity={0.6} />
       {scena.map((el) => {
         if (el.k === 'a') {
           return (
             <g key={el.id}>
               <ellipse cx={el.c.x} cy={el.c.y + 2} rx={el.r * 0.9} ry={el.r * 0.4} fill="#6E8F55" opacity={0.35} />
-              <circle cx={el.c.x} cy={el.c.y - el.r * 0.9} r={el.r} fill="#5FAE6A" />
-              <circle cx={el.c.x - el.r * 0.3} cy={el.c.y - el.r * 1.2} r={el.r * 0.5} fill="#8AD08F" opacity={0.85} />
+              <circle cx={el.c.x} cy={el.c.y - el.r * 0.9} r={el.r} fill={notte ? '#1E4A35' : '#5FAE6A'} />
+              <circle cx={el.c.x - el.r * 0.3} cy={el.c.y - el.r * 1.2} r={el.r * 0.5} fill={notte ? '#22573F' : '#8AD08F'} opacity={0.85} />
             </g>
           );
         }
@@ -67,15 +68,19 @@ const Sfondo = memo(function Sfondo({ scena, accesi, importanti }: { scena: Elem
             </g>
           );
         }
-        const [muro, ombra, tetto] = el.tipo === 'cdc' ? ['#DDF3EA', '#BFE3D4', '#3FA98A'] : el.tipo === 'anziani' ? ['#EFE5F7', '#D9C9EA', '#9A7BC8'] : ['#F6EAD6', '#E4CFAE', '#D9785A'];
+        const [muro, ombra, tetto] = notte
+          ? (el.tipo === 'cdc' ? ['#16352E', '#0F2722', '#1F4A3E'] : el.tipo === 'anziani' ? ['#2B2440', '#1E1A2C', '#3A3050'] : ['#18213D', '#111833', '#273358'])
+          : (el.tipo === 'cdc' ? ['#DDF3EA', '#BFE3D4', '#3FA98A'] : el.tipo === 'anziani' ? ['#EFE5F7', '#D9C9EA', '#9A7BC8'] : ['#F6EAD6', '#E4CFAE', '#D9785A']);
         // le case di chi non usa Giardino restano sullo sfondo, tenui: meno confusione
         const sfondo = el.tipo === 'casa' && !importanti.has(el.id);
         return (
-          <g key={el.id} opacity={sfondo ? 0.38 : 1}>
-            <polygon points={el.sx} fill={muro} stroke="#B89C7A" strokeWidth={0.6} />
-            <polygon points={el.dx} fill={ombra} stroke="#B89C7A" strokeWidth={0.6} />
-            <polygon points={el.tetto} fill={tetto} stroke="#A9573F" strokeWidth={0.6} />
-            {el.finestre.map((f) => <polygon key={f.id} points={f.poly} fill="#A9D3EE" opacity={f.faccia === 'dx' ? 0.75 : 1} />)}
+          <g key={el.id} opacity={sfondo ? (notte ? 0.7 : 0.38) : 1}>
+            <polygon points={el.sx} fill={muro} stroke={notte ? '#26315A' : '#B89C7A'} strokeWidth={0.6} />
+            <polygon points={el.dx} fill={ombra} stroke={notte ? '#26315A' : '#B89C7A'} strokeWidth={0.6} />
+            <polygon points={el.tetto} fill={tetto} stroke={notte ? '#34406B' : '#A9573F'} strokeWidth={0.6} />
+            {el.finestre.map((f) => notte
+              ? <polygon key={f.id} points={f.poly} fill={f.accesa ? (el.tipo === 'cdc' ? '#9FF5CF' : '#F2A94E') : '#0D1328'} className={f.accesa && f.fase ? `q-f${f.fase}` : undefined} opacity={f.accesa ? (f.faccia === 'dx' ? 0.6 : 0.9) : 1} />
+              : <polygon key={f.id} points={f.poly} fill="#A9D3EE" opacity={f.faccia === 'dx' ? 0.75 : 1} />)}
           </g>
         );
       })}
@@ -87,6 +92,7 @@ const Sfondo = memo(function Sfondo({ scena, accesi, importanti }: { scena: Elem
 const ScalaCtx = createContext(1);
 function Etichetta({ p, testo, sotto, colore = '#FFD36E', dy = -30, grande = false }: { p: P; testo: string; sotto?: string; colore?: string; dy?: number; grande?: boolean }) {
   const k = useContext(ScalaCtx);
+  const notte = useAspetto().tema === 'scuro';
   const fs = Math.max(grande ? 22 : 16, (grande ? 21 : 18) / k);
   const fsSotto = Math.max(15, 18 / k);
   const w = Math.max(testo.length * fs, (sotto?.length ?? 0) * fsSotto) * 0.54 + 26;
@@ -94,9 +100,9 @@ function Etichetta({ p, testo, sotto, colore = '#FFD36E', dy = -30, grande = fal
   return (
     <g transform={`translate(${p.x} ${p.y + dy - h})`} style={{ pointerEvents: 'none' }}>
       <path d={`M 0 ${h} L 0 ${-dy}`} stroke={colore} strokeOpacity={0.45} strokeWidth={1.2 / Math.max(k, 0.5)} />
-      <rect x={-w / 2} y={0} width={w} height={h} rx={h / 2.4} fill="#FFFFFF" fillOpacity={0.96} stroke={colore} strokeWidth={2.5 / Math.max(k, 0.5)} />
-      <text x={0} y={fs * 1.08} textAnchor="middle" fill="#1E2A5A" fontSize={fs} fontWeight={700} fontFamily="Atkinson Hyperlegible, sans-serif">{testo}</text>
-      {sotto && <text x={0} y={fs * 1.2 + fsSotto * 1.05} textAnchor="middle" fill="#3A4566" fontSize={fsSotto} fontFamily="Atkinson Hyperlegible, sans-serif">{sotto}</text>}
+      <rect x={-w / 2} y={0} width={w} height={h} rx={h / 2.4} fill={notte ? '#0B1020' : '#FFFFFF'} fillOpacity={0.94} stroke={colore} strokeWidth={2.5 / Math.max(k, 0.5)} />
+      <text x={0} y={fs * 1.08} textAnchor="middle" fill={notte ? colore : '#1E2A5A'} fontSize={fs} fontWeight={700} fontFamily="Atkinson Hyperlegible, sans-serif">{testo}</text>
+      {sotto && <text x={0} y={fs * 1.2 + fsSotto * 1.05} textAnchor="middle" fill={notte ? '#DDE3F5' : '#3A4566'} fontSize={fsSotto} fontFamily="Atkinson Hyperlegible, sans-serif">{sotto}</text>}
     </g>
   );
 }
@@ -123,6 +129,8 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const { scena, case: case_ } = useMemo(() => costruisciScena(conCasa.map((p) => ({ id: p.id, x: p.casa!.x, y: p.casa!.y }))), [chiaveCase]);
 
+  const notte = useAspetto().tema === 'scuro';
+  const FILO = notte ? '#FFD36E' : '#1E6FD9';
   const tetto = (id: string) => case_[id]?.tetto;
   const importanti = useMemo(() => new Set(Object.values(case_).map((c) => c?.edificio.id).filter(Boolean) as string[]), [case_]);
 
@@ -165,11 +173,11 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
               <radialGradient key={id} id={`q-luogo-${id}`}><stop offset="0" stopColor={LUOGHI[id].colore} stopOpacity={0.55} /><stop offset="1" stopColor={LUOGHI[id].colore} stopOpacity={0} /></radialGradient>
             ))}
             <filter id="q-bagliore" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" /></filter>
-            <linearGradient id="q-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#BFE3F7" /><stop offset="1" stopColor="#EAF6FB" /></linearGradient>
+            <linearGradient id="q-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={notte ? '#1C2750' : '#BFE3F7'} /><stop offset="1" stopColor={notte ? '#0B1020' : '#EAF6FB'} /></linearGradient>
           </defs>
           <rect x={-3000} y={-3000} width={6000} height={6000} fill="url(#q-cielo)" />
 
-          <Sfondo scena={scena} accesi={luoghiAccesi} importanti={importanti} />
+          <Sfondo scena={scena} accesi={luoghiAccesi} importanti={importanti} notte={notte} />
 
           {/* luoghi che si illuminano */}
           {(Object.keys(LUOGHI) as LuogoId[]).map((id) => {
@@ -190,8 +198,8 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
             const w = 1.6 + f.forza * 4.5;
             return (
               <g key={f.id}>
-                <path d={d} fill="none" stroke="#FFD36E" strokeWidth={w * 3} opacity={0.18} filter="url(#q-bagliore)" />
-                <motion.path d={d} fill="none" stroke="#E3A21A" strokeLinecap="round" strokeOpacity={0.6 + f.forza * 0.4}
+                <path d={d} fill="none" style={{ stroke: FILO }} strokeWidth={w * 3} opacity={0.18} filter="url(#q-bagliore)" />
+                <motion.path d={d} fill="none" style={{ stroke: FILO }} strokeLinecap="round" strokeOpacity={0.6 + f.forza * 0.4}
                   initial={f.nuovo ? ({ pathLength: 0 } as never) : false} animate={{ pathLength: 1, strokeWidth: w } as never}
                   transition={{ pathLength: { duration: 1.6, ease: 'easeOut' }, strokeWidth: { duration: 1 } }} />
                 <path d={d} fill="none" stroke="#FFF6D8" strokeWidth={Math.max(1.6, w * 0.6)} className="q-flusso" style={{ animationDelay: `${-i * 0.41}s` }} />
@@ -207,8 +215,8 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
             const d = curva(A, B, 0.34);
             return (
               <g key={ab.id}>
-                <path d={d} fill="none" stroke="#FFD36E" strokeWidth={14} opacity={0.22} filter="url(#q-bagliore)" />
-                <motion.path d={d} fill="none" stroke="#E3A21A" strokeLinecap="round" strokeWidth={ab.confermato ? 6 : 4}
+                <path d={d} fill="none" style={{ stroke: FILO }} strokeWidth={14} opacity={0.22} filter="url(#q-bagliore)" />
+                <motion.path d={d} fill="none" style={{ stroke: FILO }} strokeLinecap="round" strokeWidth={ab.confermato ? 6 : 4}
                   strokeDasharray={ab.confermato ? undefined : '10 10'}
                   initial={{ pathLength: 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1.4, ease: 'easeOut' }} />
                 <Scia d={d} durata={2.2} ripeti />
@@ -226,8 +234,8 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
             const d = curva(A, B, 0.28);
             return (
               <g key={`st-${s.a}-${s.b}`}>
-                <path d={d} fill="none" stroke="#FFD36E" strokeWidth={30} opacity={0.3} filter="url(#q-bagliore)" />
-                <motion.path d={d} fill="none" stroke="#E3A21A" strokeWidth={10} strokeLinecap="round" initial={{ pathLength: 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1.6 }} />
+                <path d={d} fill="none" style={{ stroke: FILO }} strokeWidth={30} opacity={0.3} filter="url(#q-bagliore)" />
+                <motion.path d={d} fill="none" style={{ stroke: FILO }} strokeWidth={10} strokeLinecap="round" initial={{ pathLength: 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1.6 }} />
                 <path d={d} fill="none" stroke="#FFFFFF" strokeWidth={3} className="q-flusso" />
               </g>
             );

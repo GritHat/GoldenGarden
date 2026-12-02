@@ -6,6 +6,9 @@ import type { Persona } from '../core/model';
 import { useSchermata, vai, type Schermata } from './nav';
 import { Avvertenza } from './Sicurezza';
 import { BannerApp } from './BannerApp';
+import { PannelloAspetto } from './Aspetto';
+import { impostaSemplice } from '../core/aspetto';
+import { useEffect, useState } from 'react';
 import { SchermataFiore, SchermataGiardino, ServiziFiore } from '../features/fiore';
 import { SchermataRete, ServiziRete } from '../features/rete';
 import { SchermataTerapia } from '../features/terapia';
@@ -86,17 +89,21 @@ export function App() {
   const io = useIo();
   const schermata = useSchermata();
   const me = io ? stato.persone[io] : undefined;
+  const [aspettoAperto, setAspettoAperto] = useState(false);
+  useEffect(() => { impostaSemplice(!!me?.semplice); }, [me?.semplice]);
   if (!io || !me) return <ScegliChi />;
   const nonLetti = Object.values(stato.avvisi).filter((a) => a.per === io && !a.letto).length;
 
   return (
     <div className={`min-h-full flex flex-col ${me.semplice ? 'semplice' : ''}`}>
-      <header className="flex items-center gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
+      <a href="#contenuto" className="salta" onClick={(e) => { e.preventDefault(); document.getElementById('contenuto')?.focus(); }}>Salta al contenuto</a>
+      <header role="banner" className="flex items-center gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
         <span className="font-serif text-[24px]">Giardino</span>
         <span className={`w-2.5 h-2.5 rounded-full ${modo === 'rete' ? 'bg-foglia-400' : 'bg-grigio-400'}`} title={modo === 'rete' ? 'collegato' : 'non collegato'} />
         <div className="flex-1" />
+        <button onClick={() => setAspettoAperto(true)} className="rounded-full px-3 py-2 bg-notte-700 text-[16px] font-bold min-h-[44px]" aria-label="Aspetto: grandezza del testo e colori" aria-haspopup="dialog">Aa</button>
         <button onClick={() => vai('avvisi')} className="relative rounded-full px-3 py-2 bg-notte-700 text-[16px]" aria-label={`Avvisi: ${nonLetti} nuovi`}>
-          🔔{nonLetti > 0 && <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] rounded-full bg-oro-300 text-notte-900 text-[13px] font-bold flex items-center justify-center">{nonLetti}</span>}
+          <span aria-hidden>🔔</span>{nonLetti > 0 && <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] rounded-full bg-oro-300 text-notte-900 text-[13px] font-bold flex items-center justify-center">{nonLetti}</span>}
         </button>
         <button onClick={() => impostaIo(null)} className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 bg-notte-700" aria-label="Cambia persona">
           <span className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-notte-900" style={{ background: me.colore }}>{me.nome[0]}</span>
@@ -105,7 +112,7 @@ export function App() {
       </header>
 
       <BannerApp />
-      <main className="flex-1 pb-sicura">
+      <main id="contenuto" tabIndex={-1} className="flex-1 pb-sicura outline-none" aria-label="Contenuto principale">
         <AnimatePresence mode="wait">
           <motion.div key={schermata} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
             {schermata === 'fiore' && <SchermataFiore />}
@@ -141,6 +148,7 @@ export function App() {
         </ul>
       </nav>
 
+      {aspettoAperto && <PannelloAspetto onChiudi={() => setAspettoAperto(false)} />}
       <ServiziRete />
       <ServiziFiore />
       <PulsanteAssistente />
