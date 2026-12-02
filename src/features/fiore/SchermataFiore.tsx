@@ -74,7 +74,7 @@ export function SchermataFiore() {
         </div>
       )}
 
-      <div className={semplice ? 'max-w-2xl mx-auto flex flex-col items-center' : 'lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:items-center'}>
+      <div className={semplice ? 'max-w-6xl mx-auto flex flex-col items-center gap-4 md:grid md:grid-cols-2 md:gap-10 md:items-center' : 'lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:items-center'}>
         <div className="w-full">
           <h1 className="font-serif text-[34px] leading-tight text-center">{mio ? 'Il tuo fiore' : `Il fiore di ${persona.nome}`}</h1>
           <p className="text-center text-[19px] text-[var(--testo-tenue)]">
@@ -83,6 +83,9 @@ export function SchermataFiore() {
           <div className={`mx-auto w-full ${semplice ? "max-w-[400px]" : "max-w-[520px]"} -mt-2`}>
             <Fiore pien={pien} crescita={media} festa icone etichetta={etichetta} />
           </div>
+          {mic.sentito && <p className="text-center text-[18px] mt-3 text-[var(--testo-tenue)]">Ho sentito: «{mic.sentito}»</p>}
+        </div>
+
           {semplice && (
             <div className="mt-2 w-full max-w-xl mx-auto">
               {/* Interfaccia semplice: un tocco = un gesto segnato. Niente menu intermedi. */}
@@ -105,9 +108,6 @@ export function SchermataFiore() {
               </div>
             </div>
           )}
-          {mic.sentito && <p className="text-center text-[18px] mt-3 text-[var(--testo-tenue)]">Ho sentito: «{mic.sentito}»</p>}
-        </div>
-
         {!semplice && (
           <div className="space-y-5 mt-4 lg:mt-0">
             {azioni}
