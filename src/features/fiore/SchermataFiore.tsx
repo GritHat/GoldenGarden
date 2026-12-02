@@ -74,34 +74,36 @@ export function SchermataFiore() {
         </div>
       )}
 
-      <div className={semplice ? 'w-full mx-auto flex flex-col items-center gap-4 md:grid md:grid-cols-[1.35fr_1fr] md:gap-8 md:items-stretch md:min-h-[calc(100vh-190px)]' : 'lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:items-center'}>
-        <div className={`w-full ${semplice ? "md:flex md:flex-col md:justify-center" : ""}`}>
+      <div className={semplice ? 'w-full mx-auto flex flex-col items-center gap-3 md:grid md:grid-cols-[1.35fr_1fr] md:gap-8 md:items-stretch md:min-h-[calc(100dvh/var(--zoom,1)-275px)]' : 'lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:items-center'}>
+        <div className={`w-full ${semplice ? "md:flex md:flex-col md:h-[calc(100dvh/var(--zoom,1)-275px)] md:min-h-[320px]" : ""}`}>
           <h1 className="font-serif text-[34px] leading-tight text-center">{mio ? 'Il tuo fiore' : `Il fiore di ${persona.nome}`}</h1>
           <p className="text-center text-[19px] text-[var(--testo-tenue)]">
             {aperti === 0 ? 'Oggi i petali aspettano il primo gesto' : aperti === petali.length ? 'Oggi è tutto fiorito!' : `${aperti} petali su ${petali.length} aperti oggi`}
           </p>
-          <div className={`mx-auto w-full ${semplice ? "max-w-none [&_svg]:max-h-[72vh] md:flex-1" : "max-w-[520px]"} -mt-2`}>
+          <div className={`mx-auto w-full ${semplice ? "max-w-none [&_svg]:max-h-[calc(20vh/var(--zoom,1))] md:[&_svg]:max-h-none md:[&_svg]:h-full md:flex-1 md:min-h-0" : "max-w-[520px]"} -mt-2`}>
             <Fiore pien={pien} crescita={media} festa icone etichetta={etichetta} />
           </div>
           {mic.sentito && <p className="text-center text-[18px] mt-3 text-[var(--testo-tenue)]">Ho sentito: «{mic.sentito}»</p>}
         </div>
 
           {semplice && (
-            <div className="mt-2 w-full md:mt-0 md:h-full md:flex md:flex-col md:justify-center">
+            <div className="mt-1 w-full md:mt-0 md:h-full md:min-h-0 md:flex md:flex-col md:justify-center">
               {/* Interfaccia semplice: un tocco = un gesto segnato. Niente menu intermedi. */}
-              <p className="text-center text-[22px] font-bold mb-3">Tocca quello che hai fatto</p>
-              <div className="grid grid-cols-2 gap-3 md:gap-4 md:flex-1 md:auto-rows-fr">
+              <p className="text-center text-[22px] font-bold mb-2">Tocca quello che hai fatto</p>
+              <div className="grid grid-cols-2 gap-3 md:flex-1 md:auto-rows-[minmax(110px,1fr)]">
                 {petali.map((p) => {
                   const ob = obiettivo(stato, chi, p.id);
                   const fatto = Math.min(ob, segniDelGiorno(stato, chi).filter((x) => x.petalo === p.id).reduce((n, x) => n + x.quantita, 0));
                   return (
                     <motion.button key={p.id} whileTap={{ scale: 0.96 }} onClick={() => mostra(segna(chi, p.id, io))}
                       aria-label={`Ho fatto: ${TITOLI[p.id]}. Oggi ${fatto} di ${ob}`}
-                      className={`min-h-[110px] md:min-h-[140px] rounded-[28px] border-4 bg-notte-700 flex flex-col items-center justify-center gap-1 px-2 md:text-[26px] ${p.id === 'terapia' ? 'col-span-2' : ''}`}
+                      className={`min-h-[64px] rounded-[24px] border-4 bg-notte-700 flex flex-row md:flex-col items-center justify-start md:justify-center gap-2 md:gap-0.5 px-3 md:px-2 py-1.5 text-left md:text-center ${p.id === 'terapia' ? 'col-span-2 justify-center' : ''}`}
                       style={{ borderColor: p.colore }}>
-                      <span className="text-[40px] leading-none" aria-hidden>{p.icona}</span>
-                      <span className="text-[22px] font-bold leading-tight text-center">{TITOLI[p.id]}</span>
-                      <span className="text-[17px] text-[var(--testo-tenue)]">{fatto} di {ob}</span>
+                      <span className="text-[26px] md:text-[32px] leading-none shrink-0" aria-hidden>{p.icona}</span>
+                      <span className="flex flex-col md:items-center">
+                        <span className="text-[16px] md:text-[22px] font-bold leading-tight">{TITOLI[p.id]}</span>
+                        <span className="text-[16px] md:text-[17px] text-[var(--testo-tenue)]">{fatto} di {ob}</span>
+                      </span>
                     </motion.button>
                   );
                 })}

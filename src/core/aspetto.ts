@@ -23,6 +23,7 @@ function applica() {
   h.classList.toggle('contrasto', aspetto.contrasto);
   h.classList.toggle('senza-animazioni', !aspetto.animazioni);
   h.style.setProperty('zoom', String(aspetto.testo)); // ingrandisce testi, bottoni e spazi insieme
+  h.style.setProperty('--zoom', String(aspetto.testo)); // per le altezze "a tutto schermo" che non devono crescere con lo zoom
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', chiaro ? '#FFFBF5' : '#0B1020');
   h.style.colorScheme = chiaro ? 'light' : 'dark';
 }

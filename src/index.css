@@ -34,7 +34,7 @@ body {
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: 3px solid #FFD36E; outline-offset: 3px;
 }
-.pb-sicura { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
+.pb-sicura { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 
 /* ---------- Tema chiaro (Material 3, toni caldi) ----------
    Superficie #FFFBF5, contenitori #F6EFE4/#EFE6D8, testo #1F1B16, testo secondario #4E4639 (contrasto AA),
