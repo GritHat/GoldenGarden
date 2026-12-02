@@ -1,4 +1,5 @@
 // La schermata del fiore: il fiore grande, «Ho fatto…», il microfono, chi ha aiutato, gli ultimi 7 giorni.
+import type { PetaloId } from '../../core/model';
 import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useRete } from '../../core/rete';
@@ -10,6 +11,15 @@ import { aiutantiOggi, fioriCurabili, mediaSettimana, petaliDi, striscia } from 
 import { Avatar, SceltaGesti, segna, useConferma, useMicrofono } from './ui';
 
 const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+
+// Titoli dei bottoni nell'interfaccia semplice: dicono subito cosa si conta
+const TITOLI: Record<PetaloId, string> = {
+  fruttaVerdura: 'Porzioni di frutta e verdura',
+  cerealiLegumi: 'Porzioni di cereali e legumi',
+  movimento: 'Minuti di movimento',
+  acqua: 'Bicchieri d’acqua',
+  terapia: 'Terapia',
+};
 
 export function SchermataFiore() {
   const { stato } = useRete();
@@ -88,11 +98,11 @@ export function SchermataFiore() {
                   const fatto = Math.min(ob, segniDelGiorno(stato, chi).filter((x) => x.petalo === p.id).reduce((n, x) => n + x.quantita, 0));
                   return (
                     <motion.button key={p.id} whileTap={{ scale: 0.96 }} onClick={() => mostra(segna(chi, p.id, io))}
-                      aria-label={`Ho fatto: ${p.nome}. Oggi ${fatto} di ${ob} ${p.unita}`}
-                      className="min-h-[110px] rounded-[28px] border-4 bg-notte-700 flex flex-col items-center justify-center gap-1 px-2"
+                      aria-label={`Ho fatto: ${TITOLI[p.id]}. Oggi ${fatto} di ${ob}`}
+                      className={`min-h-[110px] rounded-[28px] border-4 bg-notte-700 flex flex-col items-center justify-center gap-1 px-2 ${p.id === 'terapia' ? 'col-span-2' : ''}`}
                       style={{ borderColor: p.colore }}>
                       <span className="text-[40px] leading-none" aria-hidden>{p.icona}</span>
-                      <span className="text-[22px] font-bold leading-tight text-center">{p.breve}</span>
+                      <span className="text-[22px] font-bold leading-tight text-center">{TITOLI[p.id]}</span>
                       <span className="text-[17px] text-[var(--testo-tenue)]">{fatto} di {ob}</span>
                     </motion.button>
                   );
