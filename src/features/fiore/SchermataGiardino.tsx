@@ -45,7 +45,7 @@ export function SchermataGiardino() {
   const orizzonte = largo ? 150 : 170;
   // Disposizione ad anelli: io al centro del prato, poi chi è collegato a me (anello 1),
   // poi chi è collegato a loro (anello 2) vicino alla propria persona. I fili diventano raggi: niente grovigli.
-  const { pos, padre } = useMemo(() => {
+  const { pos, padre, prof } = useMemo(() => {
     const out: Record<Id, { x: number; y: number; k: number }> = {};
     const padre: Record<Id, Id> = {};
     const vicini = (id: Id) => Object.values(stato.fili).flatMap((f) => (f.a === id ? [f.b] : f.b === id ? [f.a] : [])).filter((x) => ids.includes(x));
@@ -61,6 +61,68 @@ export function SchermataGiardino() {
       livelli.push(prossimo);
     }
     const anelli = livelli.length - 1;
+    const prof: Record<Id, number> = {};
+    livelli.forEach((fila, l) => fila.forEach((id) => { prof[id] = l; }));
+    const separa = () => {
+    // separazione: rettangolo del nome + fiore per ciascuno; io resto fermo al centro
+    const fsL = largo ? 26 : 32;
+    const box = (id: Id) => { const n = (stato.persone[id]?.nome.length ?? 5) + (id === io ? 5 : 0); return { w: Math.max(n * fsL * 0.55 + 36, largo ? 110 : 96), h: (largo ? 175 : 120) * out[id].k }; };
+    const ids2 = Object.keys(out);
+    for (let it = 0; it < 80; it++) {
+      let mosso = false;
+      for (let a = 0; a < ids2.length; a++) for (let b = a + 1; b < ids2.length; b++) {
+        const A = out[ids2[a]], B = out[ids2[b]];
+        const ba = box(ids2[a]), bb = box(ids2[b]);
+        const ox = (ba.w + bb.w) / 2 + 12 - Math.abs(A.x - B.x), oy = (ba.h + bb.h) / 2 - Math.abs(A.y - B.y); // centri dei riquadri allo stesso scarto: basta la differenza
+        if (ox > 0 && oy > 0) {
+          mosso = true;
+          const sx = Math.sign(A.x - B.x) || (a % 2 ? 1 : -1), sy = Math.sign(A.y - B.y) || 1;
+          const lungoX = ox < oy * 1.6; // sposta sull'asse che costa meno
+          const dx = lungoX ? (ox / 2) * sx : 0, dy = lungoX ? 0 : (oy / 2) * sy;
+          if (ids2[a] !== io) { A.x += dx; A.y += dy; } else { B.x -= dx; B.y -= dy; }
+          if (ids2[b] !== io) { B.x -= dx; B.y -= dy; } else { A.x += dx; A.y += dy; }
+        }
+      }
+      for (const id of ids2) {
+        out[id].x = Math.min(VW - (largo ? 90 : 70), Math.max(largo ? 90 : 70, out[id].x));
+        out[id].y = Math.min(VH - (largo ? 40 : 150), Math.max(orizzonte + 90, out[id].y));
+      }
+      if (!mosso) break;
+    }
+    };
+    if (largo) {
+      // DESKTOP: io al centro esatto; intorno, ad anelli sfalsati, chi mi è vicino e poi i loro vicini.
+      // Ogni ramo occupa un settore proporzionale alle persone che porta (meno incroci);
+      // alla fine una piccola "spinta" separa nomi e fiori che si toccherebbero.
+      const cx = VW / 2, cy = (orizzonte + VH) / 2 + 18;
+      const rxMax = VW / 2 - 120, ryMax = (VH - orizzonte) / 2 - 60;
+      const foglie = (id: Id): number => {
+        const figli = Object.keys(padre).filter((f) => padre[f] === id);
+        return figli.length ? figli.reduce((n, f) => n + foglie(f), 0) : 1;
+      };
+      const ang: Record<Id, number> = { [io]: -Math.PI / 2 };
+      const amp: Record<Id, number> = { [io]: Math.PI * 2 };
+      out[io] = { x: cx, y: cy, k: 1.32 };
+      for (let l = 1; l <= anelli; l++) {
+        const t = anelli === 1 ? 0.72 : 0.5 + (0.5 * (l - 1)) / (anelli - 1);
+        let i = 0;
+        for (const g of livelli[l - 1]) {
+          const figli = livelli[l].filter((f) => padre[f] === g);
+          const tot = figli.reduce((n, f) => n + foglie(f), 0);
+          let a0 = ang[g] - amp[g] / 2;
+          for (const f of figli) {
+            const quota = (amp[g] * foglie(f)) / Math.max(1, tot);
+            ang[f] = a0 + quota / 2; amp[f] = quota; a0 += quota;
+            const sfalsa = 1 + (i++ % 2 ? -0.1 : 0.06); // anelli sfalsati: un fiore più dentro, uno più fuori
+            const x = cx + Math.cos(ang[f]) * rxMax * t * sfalsa;
+            const y = cy + Math.sin(ang[f]) * ryMax * t * sfalsa;
+            out[f] = { x, y, k: 0.86 + 0.18 * ((y - (cy - ryMax)) / (2 * ryMax)) - 0.05 * (l - 1) };
+          }
+        }
+      }
+      separa();
+      return { pos: out, padre, prof };
+    }
     // Albero che cresce verso l'alto: io in basso davanti; ogni generazione una fila più su (e più lontana).
     // Ogni fila si distende su TUTTA la larghezza, nello stesso ordine dei genitori: i rami non si incrociano.
     // Le file con pochi fiori si sfalsano a zig-zag, così nomi e fiori non si impilano in colonna.
@@ -84,8 +146,9 @@ export function SchermataGiardino() {
       });
       ordinePrima = ordinata;
     });
-    return { pos: out, padre };
-  }, [ids, io, stato.fili, VW, VH, orizzonte]);
+    separa();
+    return { pos: out, padre, prof };
+  }, [ids, io, stato.fili, stato.persone, VW, VH, orizzonte, largo]);
   const visibili = ids.filter((id) => pos[id]);
 
   const fili = Object.values(stato.fili).filter((f) => pos[f.a] && pos[f.b]);
@@ -143,18 +206,26 @@ export function SchermataGiardino() {
             const cx = VW / 2, cy = pos[io].y;
             const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
             // i legami "di lato" si piegano verso l'esterno del cerchio, lontano dai raggi
-            const ox = ramo ? 0 : (mx - cx) * 0.35, oy = ramo ? 0 : (my - cy) * 0.35;
+            let ox = ramo ? 0 : (mx - cx) * 0.35, oy = ramo ? 0 : (my - cy) * 0.35;
+            if (!ramo && f.a !== io && f.b !== io && Math.hypot(mx - cx, (my - cy) * 1.6) < 140) {
+              // il filo passerebbe sul mio fiore: lo pieghiamo intorno, dal lato più libero
+              const nx = -(b.y - a.y), ny = b.x - a.x, l = Math.hypot(nx, ny) || 1;
+              const verso = (mx - cx) * nx + (my - cy) * ny >= 0 ? 1 : -1;
+              ox = (nx / l) * 190 * verso; oy = (ny / l) * 150 * verso;
+            }
             const d = `M ${a.x} ${a.y + 6} Q ${mx + ox} ${my + oy + 6} ${b.x} ${b.y + 6}`;
-            return ramo ? (
+            const livello = Math.max(prof[f.a] ?? 3, prof[f.b] ?? 3); // 1 = legame con me, 2 = amici di amici...
+            const w = (livello <= 1 ? 3.2 + f.forza * 4 : livello === 2 ? 2 + f.forza * 2.6 : 1.3 + f.forza * 1.8) * (largo ? 1 : 0.9);
+            return (
               <g key={f.id}>
-                <path d={d} stroke={notte ? '#050A10' : '#FFFFFF'} strokeOpacity={notte ? 0.45 : 0.7} strokeWidth={7 + f.forza * 3} fill="none" strokeLinecap="round" />
-                <path d={d} stroke={FILO} strokeOpacity={0.6 + f.forza * 0.4} strokeWidth={2.5 + f.forza * 3.5} fill="none" strokeLinecap="round" filter="url(#g-glow)" />
-                <path d={d} stroke="#FFF3C9" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeDasharray="2 18">
-                  <animate attributeName="stroke-dashoffset" values="40;0" dur="2.4s" repeatCount="indefinite" />
-                </path>
+                <path d={d} stroke={notte ? '#050A10' : '#FFFFFF'} strokeOpacity={notte ? 0.45 : 0.75} strokeWidth={w + 4} fill="none" strokeLinecap="round" />
+                <path d={d} stroke={FILO} strokeOpacity={livello <= 1 ? 0.95 : 0.55 + f.forza * 0.35} strokeWidth={w} fill="none" strokeLinecap="round" filter={livello <= 1 ? 'url(#g-glow)' : undefined} />
+                {livello <= 1 && (
+                  <path d={d} stroke={notte ? '#FFF3C9' : '#D6E8FF'} strokeWidth="1.6" fill="none" strokeLinecap="round" strokeDasharray="2 18">
+                    <animate attributeName="stroke-dashoffset" values="40;0" dur="2.4s" repeatCount="indefinite" />
+                  </path>
+                )}
               </g>
-            ) : (
-              <path key={f.id} d={d} stroke={FILO} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="4 8" fill="none" strokeLinecap="round" />
             );
           })}
           {visibili.map((id) => <circle key={`r-${id}`} cx={pos[id].x} cy={pos[id].y + 6} r={id === io ? 8 : 5} fill={FILO} filter="url(#g-glow)" />)}
@@ -164,7 +235,7 @@ export function SchermataGiardino() {
             const p = stato.persone[id];
             const { x, y, k } = pos[id];
             const media = mediaSettimana(stato, id);
-            const sc = scala * k * (0.8 + 0.3 * media) * (visibili.length > 9 ? 0.7 : visibili.length > 6 ? 0.82 : 0.92);
+            const sc = scala * k * (0.8 + 0.3 * media) * (visibili.length > 9 ? 0.7 : visibili.length > 6 ? 0.82 : 0.92) * (id === io && largo ? 1.45 : 1);
             const nome = id === io ? `${p.nome} (tu)` : p.nome;
             const lw = nome.length * fs * 0.55 + 28;
             return (

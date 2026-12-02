@@ -14,11 +14,21 @@ export function semeIniziale(): Partial<Collezioni> {
     P({ id: 'lucia', nome: 'Lucia', ruolo: 'persona', attenzionata: true, eta: 84, descrizione: 'vive sola, ama camminare', colore: '#FFD36E', casa: { x: 7, y: 6 }, semplice: true }),
     P({ id: 'giovanni', nome: 'Giovanni', ruolo: 'persona', attenzionata: true, eta: 88, descrizione: 'vive solo, terzo piano', colore: '#C9A86A', casa: { x: 1, y: 2 }, semplice: true }),
     P({ id: 'marco', nome: 'Marco', ruolo: 'volontario', eta: 17, descrizione: 'volontario di quartiere', colore: '#5BC27A', casa: { x: 6, y: 1 } }),
+    // la rete allargata: amici, parenti e colleghi (senza casa nel quartiere)
+    P({ id: 'giulia', nome: 'Giulia', ruolo: 'amico', eta: 16, descrizione: 'amica di Leo', colore: '#7FC8F8' }),
+    P({ id: 'dario', nome: 'Dario', ruolo: 'amico', eta: 38, descrizione: 'allenatore di Leo', colore: '#6BCB77' }),
+    P({ id: 'carla', nome: 'Carla', ruolo: 'familiare', eta: 49, descrizione: 'sorella di Anna', colore: '#FF8FA3' }),
+    P({ id: 'paolo', nome: 'Paolo', ruolo: 'amico', eta: 55, descrizione: 'collega di Anna', colore: '#A0C4FF' }),
+    P({ id: 'nino', nome: 'Nino', ruolo: 'familiare', eta: 30, descrizione: 'nipote di Rosa', colore: '#FFC6FF' }),
+    P({ id: 'sara', nome: 'Sara', ruolo: 'volontario', eta: 27, descrizione: 'volontaria della parrocchia', colore: '#CDB4DB' }),
+    P({ id: 'elena', nome: 'Elena', ruolo: 'amico', eta: 70, descrizione: 'amica di Teresa', colore: '#FFD6A5' }),
     P({ id: 'teresa', nome: 'Teresa', ruolo: 'vicino', eta: 67, descrizione: 'vive sola, va al mercato', colore: '#F08A5D', casa: { x: 3, y: 7 } }),
   ]);
   const fili = Object.fromEntries([
     F('franco', 'anna', 1), F('franco', 'leo', 0.9), F('franco', 'rosa', 0.6, 'quartiere'), F('franco', 'ioana', 0.8),
     F('anna', 'leo', 1), F('lucia', 'marco', 0.4, 'quartiere'), F('teresa', 'rosa', 0.3, 'quartiere'),
+    F('leo', 'giulia', 0.7, 'quartiere'), F('leo', 'dario', 0.5), F('leo', 'marco', 0.5, 'quartiere'), F('anna', 'carla', 0.9), F('anna', 'paolo', 0.4),
+    F('rosa', 'nino', 0.8), F('ioana', 'sara', 0.5), F('teresa', 'elena', 0.6),
   ]);
   const terapie: Record<string, Terapia> = {
     't-franco': {
