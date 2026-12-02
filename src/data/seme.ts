@@ -1,5 +1,5 @@
 // Dati di partenza della demo: persone, luoghi e terapie INVENTATI. Nessun dato reale.
-import type { Collezioni, Filo, Persona, PetaloId, Promemoria, Segno, Terapia } from '../core/model';
+import type { Collezioni, Filo, Incontro, Persona, PetaloId, Promemoria, Segno, Terapia } from '../core/model';
 import { oggi } from '../core/model';
 
 const P = (p: Persona) => [p.id, p] as const;
@@ -103,5 +103,14 @@ export function semeIniziale(): Partial<Collezioni> {
       testo: 'Papà, a pranzo ci sono gli spinaci che ti ho lasciato in frigo.', ora: '12:30', ricorrenza: { tipo: 'ogni-giorno' }, petalo: 'fruttaVerdura', attivo: true, creato: 0,
     },
   };
-  return { persone, fili, terapie, promemoria, segni: gestiDiEsempio() };
+  // Quartiere: Franco e Giovanni si sono visti una volta all'orto condiviso. Il filo è a metà strada:
+  // un altro incontro e diventa stabile (entrano l'uno nella rete dell'altro).
+  fili['fq-franco-giovanni'] = { id: 'fq-franco-giovanni', a: 'franco', b: 'giovanni', forza: 0.3, creato: 1, origine: 'quartiere' };
+  const incontri: Record<string, Incontro> = {
+    'inc-franco~giovanni-seme': Object.assign(
+      { id: 'inc-franco~giovanni-seme', persone: ['franco', 'giovanni'], bisogno: 'orto' as const, at: Date.now() - 2 * 86_400_000, confermato: ['franco', 'giovanni'] },
+      { quando: 'sabato mattina', visto: true, vistoAt: Date.now() - 2 * 86_400_000 },
+    ),
+  };
+  return { persone, fili, terapie, promemoria, incontri, segni: gestiDiEsempio() };
 }

@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
         }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(40), dp(24), dp(32)) }
         col.addView(TextView(this).apply {
-            text = "Giardino"; setTextColor(oro); setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
+            text = "GoldenGarden"; setTextColor(oro); setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
             typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         })
         col.addView(TextView(this).apply {
@@ -350,7 +350,7 @@ class MainActivity : ComponentActivity() {
     /** window.GiardinoNativo: i metodi arrivano su un thread del WebView, il lavoro va sul thread principale. */
     inner class Ponte {
         @JavascriptInterface fun notifica(titolo: String?, testo: String?) = runOnUiThread {
-            conPermessi(listOf(Manifest.permission.POST_NOTIFICATIONS)) { Notifiche.semplice(this@MainActivity, titolo ?: "Giardino", testo ?: "") }
+            conPermessi(listOf(Manifest.permission.POST_NOTIFICATIONS)) { Notifiche.semplice(this@MainActivity, titolo ?: "GoldenGarden", testo ?: "") }
         }
 
         @JavascriptInterface fun programma(json: String?) = runOnUiThread {

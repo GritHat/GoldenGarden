@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fiore a 5 petali (i colori dei petali di Giardino) con il cuore d oro, su fondo notte -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:rotation="0"><path android:fillColor="#5BC27A" android:pathData="M54,26 C60,26 63,34 63,40 C63,47 58,52 54,52 C50,52 45,47 45,40 C45,34 48,26 54,26Z"/></group>
-    <group android:pivotX="54" android:pivotY="54" android:rotation="72"><path android:fillColor="#4FB3E8" android:pathData="M54,26 C60,26 63,34 63,40 C63,47 58,52 54,52 C50,52 45,47 45,40 C45,34 48,26 54,26Z"/></group>
-    <group android:pivotX="54" android:pivotY="54" android:rotation="144"><path android:fillColor="#E0B25A" android:pathData="M54,26 C60,26 63,34 63,40 C63,47 58,52 54,52 C50,52 45,47 45,40 C45,34 48,26 54,26Z"/></group>
-    <group android:pivotX="54" android:pivotY="54" android:rotation="216"><path android:fillColor="#F08A5D" android:pathData="M54,26 C60,26 63,34 63,40 C63,47 58,52 54,52 C50,52 45,47 45,40 C45,34 48,26 54,26Z"/></group>
-    <group android:pivotX="54" android:pivotY="54" android:rotation="288"><path android:fillColor="#B48CF2" android:pathData="M54,26 C60,26 63,34 63,40 C63,47 58,52 54,52 C50,52 45,47 45,40 C45,34 48,26 54,26Z"/></group>
-    <path android:fillColor="#FFD36E" android:pathData="M54,47a7,7 0 1,0 0.01,0z"/>
+<!-- Marchio GoldenGarden: fiore a 5 petali (i 5 pilastri) e filo d'oro -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="22" android:translateY="22" android:scaleX="1" android:scaleY="1">
+        <path android:pathData="M8,52 C20,42 44,60 56,46" android:strokeColor="#FFF5B942" android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <group android:rotation="0" android:pivotX="32" android:pivotY="30"><path android:pathData="M32,30 C40,27 39,14 32,12 C25,14 24,27 32,30 Z" android:fillColor="#FF8FAE7E"/></group>
+        <group android:rotation="72" android:pivotX="32" android:pivotY="30"><path android:pathData="M32,30 C40,27 39,14 32,12 C25,14 24,27 32,30 Z" android:fillColor="#FF9FBFCF"/></group>
+        <group android:rotation="144" android:pivotX="32" android:pivotY="30"><path android:pathData="M32,30 C40,27 39,14 32,12 C25,14 24,27 32,30 Z" android:fillColor="#FFE9B98B"/></group>
+        <group android:rotation="216" android:pivotX="32" android:pivotY="30"><path android:pathData="M32,30 C40,27 39,14 32,12 C25,14 24,27 32,30 Z" android:fillColor="#FFD9825B"/></group>
+        <group android:rotation="288" android:pivotX="32" android:pivotY="30"><path android:pathData="M32,30 C40,27 39,14 32,12 C25,14 24,27 32,30 Z" android:fillColor="#FFB4A1CF"/></group>
+        <path android:pathData="M32,23 a7,7 0 1,0 0.01,0 Z" android:fillColor="#FFE0B54A"/>
+        <path android:pathData="M30,26.7 a1.3,1.3 0 1,0 0.01,0 Z" android:fillColor="#FFA97F22"/>
+        <path android:pathData="M34,27.7 a1.3,1.3 0 1,0 0.01,0 Z" android:fillColor="#FFA97F22"/>
+        <path android:pathData="M31.5,31.2 a1.3,1.3 0 1,0 0.01,0 Z" android:fillColor="#FFA97F22"/>
+    </group>
 </vector>
