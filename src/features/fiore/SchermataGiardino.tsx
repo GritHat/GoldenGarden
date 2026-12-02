@@ -38,43 +38,59 @@ export function SchermataGiardino() {
 
   const largo = w >= 700;
   const VW = largo ? 1200 : 600;
-  const VH = largo ? 640 : 860;
-  const orizzonte = largo ? 230 : 250;
-  // Disposizione ordinata: prima fila = io al centro e, ai lati, chi riceve più cure; seconda fila = gli altri.
-  const pos = useMemo(() => {
+  const VH = largo ? 760 : 900;
+  const orizzonte = largo ? 150 : 170;
+  // Disposizione ad anelli: io al centro del prato, poi chi è collegato a me (anello 1),
+  // poi chi è collegato a loro (anello 2) vicino alla propria persona. I fili diventano raggi: niente grovigli.
+  const { pos, padre } = useMemo(() => {
     const out: Record<Id, { x: number; y: number; k: number }> = {};
-    const altri = ids.filter((x) => x !== io).sort((x, y) => Number(!!stato.persone[y]?.attenzionata) - Number(!!stato.persone[x]?.attenzionata));
-    const maxFila = largo ? 5 : 3;
-    const davanti = [io, ...altri.slice(0, maxFila - 1)];
-    const dietro = altri.slice(maxFila - 1, maxFila - 1 + (largo ? 6 : 4));
-    // ordine dal centro verso i lati: centro, sinistra, destra, ...
-    const dalCentro = (fila: Id[]) => {
-      const r: Id[] = new Array(fila.length);
-      const mezzo = Math.floor((fila.length - 1) / 2);
-      fila.forEach((id, i) => { r[mezzo + (i % 2 ? -1 : 1) * Math.ceil(i / 2)] = id; });
-      return r.filter(Boolean);
+    const padre: Record<Id, Id> = {};
+    const vicini = (id: Id) => Object.values(stato.fili).flatMap((f) => (f.a === id ? [f.b] : f.b === id ? [f.a] : [])).filter((x) => ids.includes(x));
+    // albero BFS da me
+    const livelli: Id[][] = [[io]];
+    const visto = new Set<Id>([io]);
+    while (livelli[livelli.length - 1].length && livelli.length < 5) {
+      const prossimo: Id[] = [];
+      for (const genitore of livelli[livelli.length - 1]) {
+        for (const v of vicini(genitore).sort()) if (!visto.has(v)) { visto.add(v); padre[v] = genitore; prossimo.push(v); }
+      }
+      if (!prossimo.length) break;
+      livelli.push(prossimo);
+    }
+    const anelli = livelli.length - 1;
+    // Albero che cresce verso l'alto: io in basso davanti; ogni generazione una fila più su (e più lontana).
+    // Lo spazio orizzontale di ogni ramo è proporzionale alle persone che porta: i rami non si incrociano mai.
+    const foglie = (id: Id): number => {
+      const figli = Object.keys(padre).filter((f) => padre[f] === id);
+      return figli.length ? figli.reduce((n, f) => n + foglie(f), 0) : 1;
     };
-    const posa = (fila: Id[], y: number, k: number, ampiezza: number) => {
-      const f = dalCentro(fila);
-      f.forEach((id, i) => {
-        const t = f.length === 1 ? 0.5 : i / (f.length - 1);
-        const x = VW / 2 + (t - 0.5) * ampiezza * (f.length === 1 ? 0 : 1);
-        out[id] = { x, y: y - Math.sin(t * Math.PI) * 14, k }; // leggero arco, come su una collina
-      });
+    const margine = largo ? 110 : 85;
+    const yBasso = VH - (largo ? 130 : 175), yAlto = orizzonte + (largo ? 120 : 150);
+    const passo = anelli ? (yBasso - yAlto) / anelli : 0;
+    const posa = (id: Id, x0: number, x1: number, l: number) => {
+      const y = yBasso - l * passo;
+      out[id] = { x: (x0 + x1) / 2, y, k: 1 - 0.14 * l };
+      const figli = livelli[l + 1]?.filter((f) => padre[f] === id) ?? [];
+      const tot = figli.reduce((n, f) => n + foglie(f), 0);
+      // i figli si stringono un po' verso il centro con la distanza (prospettiva)
+      const stringi = l === 0 ? 0 : (x1 - x0) * 0.06;
+      let x = x0 + stringi;
+      for (const f of figli) {
+        const w = ((x1 - x0 - 2 * stringi) * foglie(f)) / Math.max(1, tot);
+        posa(f, x, x + w, l + 1);
+        x += w;
+      }
     };
-    posa(davanti, VH - (largo ? 110 : 130), 1, VW * (davanti.length <= 2 ? 0.45 : 0.74));
-    if (dietro.length) posa(dietro, VH - (largo ? 330 : 400), 0.78, VW * (dietro.length <= 2 ? 0.4 : 0.66));
-    return out;
-  }, [ids, io, stato.persone, VW, VH, largo]);
+    posa(io, margine, VW - margine, 0);
+    return { pos: out, padre };
+  }, [ids, io, stato.fili, VW, VH, orizzonte]);
   const visibili = ids.filter((id) => pos[id]);
 
   const fili = Object.values(stato.fili).filter((f) => pos[f.a] && pos[f.b]);
-  // il filo si attacca alla base del fiore (dove esce dalla terra)
-  const radice = (q: { y: number; k: number }) => q.y + 6;
   const stelle = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ x: rnd(i) * VW, y: rnd(i + 99) * (orizzonte - 20), r: 0.6 + rnd(i + 7) * 1.6, d: 2 + rnd(i + 5) * 4 })), [VW, orizzonte]);
   const lucciole = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ x: rnd(i + 200) * VW, y: orizzonte + 40 + rnd(i + 300) * (VH - orizzonte - 80), d: 6 + rnd(i) * 8 })), [VW, VH, orizzonte]);
   const scala = largo ? 0.78 : 0.72;
-  const fs = largo ? 26 : 40;
+  const fs = largo ? 26 : 32;
 
   return (
     <section className="px-3 pt-2 pb-4 max-w-6xl mx-auto">
@@ -111,35 +127,35 @@ export function SchermataGiardino() {
           <path d={`M0 ${orizzonte + 20} Q ${VW * 0.25} ${orizzonte - 50} ${VW * 0.5} ${orizzonte + 10} T ${VW} ${orizzonte - 10} V ${VH} H 0 Z`} fill="#15342F" />
           <path d={`M0 ${orizzonte + 60} Q ${VW * 0.3} ${orizzonte + 10} ${VW * 0.62} ${orizzonte + 55} T ${VW} ${orizzonte + 40} V ${VH} H 0 Z`} fill="url(#g-prato)" />
 
-          {/* fili d'oro sotto terra: partono da una radice luminosa sotto il nome di ogni fiore */}
+          {/* fili d'oro: i rami (da me verso gli altri) sono raggi luminosi; i legami tra loro sono tratteggi tenui */}
           {fili.map((f) => {
             const a = pos[f.a], b = pos[f.b];
-            const ya = radice(a), yb = radice(b);
-            const fondo = Math.min(VH - 12, Math.max(ya, yb) + 34 + Math.abs(a.x - b.x) * 0.22);
-            const d = `M ${a.x} ${ya} Q ${(a.x + b.x) / 2} ${fondo} ${b.x} ${yb}`;
-            return (
+            const ramo = padre[f.a] === f.b || padre[f.b] === f.a;
+            const cx = VW / 2, cy = pos[io].y;
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+            // i legami "di lato" si piegano verso l'esterno del cerchio, lontano dai raggi
+            const ox = ramo ? 0 : (mx - cx) * 0.35, oy = ramo ? 0 : (my - cy) * 0.35;
+            const d = `M ${a.x} ${a.y + 6} Q ${mx + ox} ${my + oy + 6} ${b.x} ${b.y + 6}`;
+            return ramo ? (
               <g key={f.id}>
-                <path d={d} stroke="#050A10" strokeOpacity="0.6" strokeWidth={8 + f.forza * 3} fill="none" strokeLinecap="round" />
-                <path d={d} stroke="#FFD36E" strokeOpacity={0.55 + f.forza * 0.45} strokeWidth={2.5 + f.forza * 3.5} fill="none" strokeLinecap="round" filter="url(#g-glow)" />
+                <path d={d} stroke="#050A10" strokeOpacity="0.45" strokeWidth={7 + f.forza * 3} fill="none" strokeLinecap="round" />
+                <path d={d} stroke="#FFD36E" strokeOpacity={0.6 + f.forza * 0.4} strokeWidth={2.5 + f.forza * 3.5} fill="none" strokeLinecap="round" filter="url(#g-glow)" />
                 <path d={d} stroke="#FFF3C9" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeDasharray="2 18">
                   <animate attributeName="stroke-dashoffset" values="40;0" dur="2.4s" repeatCount="indefinite" />
                 </path>
               </g>
+            ) : (
+              <path key={f.id} d={d} stroke="#FFD36E" strokeOpacity="0.4" strokeWidth="2" strokeDasharray="4 8" fill="none" strokeLinecap="round" />
             );
           })}
-          {/* radici: il punto dove il filo si attacca a ogni fiore */}
-          {visibili.filter((id) => fili.some((f) => f.a === id || f.b === id)).map((id) => (
-            <g key={`r-${id}`}>
-              <circle cx={pos[id].x} cy={radice(pos[id])} r={6} fill="#FFD36E" filter="url(#g-glow)" />
-            </g>
-          ))}
+          {visibili.map((id) => <circle key={`r-${id}`} cx={pos[id].x} cy={pos[id].y + 6} r={id === io ? 8 : 5} fill="#FFD36E" filter="url(#g-glow)" />)}
 
           {/* fiori, dal fondo al davanti */}
           {[...visibili].sort((x, y) => pos[x].y - pos[y].y).map((id, i) => {
             const p = stato.persone[id];
             const { x, y, k } = pos[id];
             const media = mediaSettimana(stato, id);
-            const sc = scala * k * (0.8 + 0.3 * media);
+            const sc = scala * k * (0.8 + 0.3 * media) * (visibili.length > 9 ? 0.7 : visibili.length > 6 ? 0.82 : 0.92);
             const nome = id === io ? `${p.nome} (tu)` : p.nome;
             const lw = nome.length * fs * 0.55 + 28;
             return (
