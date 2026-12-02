@@ -154,7 +154,7 @@ export function SchermataGiardino() {
   const fili = Object.values(stato.fili).filter((f) => pos[f.a] && pos[f.b]);
   const stelle = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ x: rnd(i) * VW, y: rnd(i + 99) * (orizzonte - 20), r: 0.6 + rnd(i + 7) * 1.6, d: 2 + rnd(i + 5) * 4 })), [VW, orizzonte]);
   const lucciole = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ x: rnd(i + 200) * VW, y: orizzonte + 40 + rnd(i + 300) * (VH - orizzonte - 80), d: 6 + rnd(i) * 8 })), [VW, VH, orizzonte]);
-  const scala = largo ? 0.78 : 0.72;
+  const scala = largo ? 0.5 : 0.4;
   const fs = largo ? 26 : 32;
 
   return (
@@ -235,7 +235,7 @@ export function SchermataGiardino() {
             const p = stato.persone[id];
             const { x, y, k } = pos[id];
             const media = mediaSettimana(stato, id);
-            const sc = scala * k * (0.8 + 0.3 * media) * (visibili.length > 9 ? 0.7 : visibili.length > 6 ? 0.82 : 0.92) * (id === io && largo ? 1.15 : 1);
+            const sc = scala * k * (0.8 + 0.3 * media) * (visibili.length > 9 ? 0.7 : visibili.length > 6 ? 0.82 : 0.92) * (id === io ? 1.12 : 1);
             const nome = id === io ? `${p.nome} (tu)` : p.nome;
             const lw = nome.length * fs * 0.55 + 28;
             return (

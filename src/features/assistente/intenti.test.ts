@@ -69,7 +69,7 @@ describe('cosa devo fare oggi', () => {
     const r = rispondi({ tipo: 'oggi' }, { stato: statoIniziale(), io: 'franco' });
     expect(r.testo).toContain('Alle 08:30');
     expect(r.testo).toContain('Verdura a pranzo');
-    expect(r.testo).toMatch(/acqua: ancora 8 bicchieri/);
+    expect(r.testo).toMatch(/acqua: ancora 3 bicchieri/); // il seme ha 5 bicchieri di esempio
   });
 });
 

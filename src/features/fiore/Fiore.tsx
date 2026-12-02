@@ -103,7 +103,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
 
   const molla = { type: 'spring', stiffness: 90, damping: 14 } as const;
   const durOsc = 6 + (fase % 3);
-  const scala = etichette ? 1 : grande ? 0.82 : 1.3;
+  const scala = etichette ? 1 : grande ? 0.82 : 1.05;
 
   return (
     <g>

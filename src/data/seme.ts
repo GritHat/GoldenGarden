@@ -1,8 +1,47 @@
 // Dati di partenza della demo: persone, luoghi e terapie INVENTATI. Nessun dato reale.
-import type { Collezioni, Filo, Persona, Promemoria, Terapia } from '../core/model';
+import type { Collezioni, Filo, Persona, PetaloId, Promemoria, Segno, Terapia } from '../core/model';
+import { oggi } from '../core/model';
 
 const P = (p: Persona) => [p.id, p] as const;
 const F = (a: string, b: string, forza: number, origine: Filo['origine'] = 'famiglia'): readonly [string, Filo] => [`f-${a}-${b}`, { id: `f-${a}-${b}`, a, b, forza, creato: 0, origine }];
+
+// Gesti di esempio per far vedere il giardino: alcuni fiori pieni, altri a metà, uno ancora chiuso.
+// Valori di oggi (in unità del petalo); i giorni precedenti ripetono una parte, così i gambi sono già cresciuti.
+const GESTI: Record<string, Partial<Record<PetaloId, number>>> = {
+  anna: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 3, movimento: 30 },
+  sara: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 3, movimento: 30 },
+  marco: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 3, movimento: 30 },
+  leo: { fruttaVerdura: 5, acqua: 6, movimento: 30 },
+  ioana: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 1, movimento: 30 },
+  dario: { acqua: 8, movimento: 30, fruttaVerdura: 3 },
+  franco: { fruttaVerdura: 3, acqua: 5, terapia: 1 },
+  rosa: { acqua: 8, movimento: 20 },
+  carla: { fruttaVerdura: 5, cerealiLegumi: 3 },
+  giulia: { movimento: 30, acqua: 4 },
+  nino: { fruttaVerdura: 4, movimento: 10 },
+  lucia: { acqua: 4, terapia: 1, movimento: 10 },
+  teresa: { fruttaVerdura: 2 },
+  elena: { acqua: 3, fruttaVerdura: 1 },
+  paolo: { acqua: 2 },
+};
+const CHI_AIUTA: Record<string, string> = { franco: 'anna', lucia: 'marco', teresa: 'rosa' };
+
+function gestiDiEsempio(): Record<string, Segno> {
+  const out: Record<string, Segno> = {};
+  const adesso = Date.now();
+  for (let giorniFa = 0; giorniFa < 6; giorniFa++) {
+    const d = new Date(adesso - giorniFa * 86_400_000);
+    const quota = giorniFa === 0 ? 1 : 0.5 + ((giorniFa * 37) % 5) / 10; // i giorni passati un po' meno pieni
+    for (const [persona, petali] of Object.entries(GESTI)) {
+      for (const [petalo, q] of Object.entries(petali) as [PetaloId, number][]) {
+        const quantita = giorniFa === 0 ? q : Math.max(petalo === 'movimento' ? 10 : 1, Math.round(q * quota / (petalo === 'movimento' ? 10 : 1)) * (petalo === 'movimento' ? 10 : 1));
+        const id = `es-${persona}-${petalo}-${giorniFa}`;
+        out[id] = { id, persona, petalo, quantita, giorno: oggi(d), at: d.getTime() - 3_600_000, da: CHI_AIUTA[persona] ?? persona };
+      }
+    }
+  }
+  return out;
+}
 
 export function semeIniziale(): Partial<Collezioni> {
   const persone = Object.fromEntries([
@@ -53,5 +92,5 @@ export function semeIniziale(): Partial<Collezioni> {
       testo: 'Papà, a pranzo ci sono gli spinaci che ti ho lasciato in frigo.', ora: '12:30', ricorrenza: { tipo: 'ogni-giorno' }, petalo: 'fruttaVerdura', attivo: true, creato: 0,
     },
   };
-  return { persone, fili, terapie, promemoria };
+  return { persone, fili, terapie, promemoria, segni: gestiDiEsempio() };
 }
