@@ -16,19 +16,21 @@ const rnd = (s: number) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453;
 function useLarghezza() {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(1000);
+  const [h, setH] = useState(700);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el); setW(el.clientWidth);
+    const misura = () => { setW(el.clientWidth); setH(el.clientHeight); };
+    const ro = new ResizeObserver(misura);
+    ro.observe(el); misura();
     return () => ro.disconnect();
   }, []);
-  return { ref, w };
+  return { ref, w, h };
 }
 
 export function SchermataGiardino() {
   const { stato } = useRete();
   const io = useIo()!;
-  const { ref, w } = useLarghezza();
+  const { ref, w, h } = useLarghezza();
   const [aperto, setAperto] = useState<Id | null>(null);
   const notte = useAspetto().tema === 'scuro';
   const FILO = notte ? '#FFD36E' : '#1E6FD9';
@@ -41,7 +43,8 @@ export function SchermataGiardino() {
 
   const largo = w >= 700;
   const VW = largo ? 1200 : 600;
-  const VH = largo ? 760 : 900;
+  // il prato prende la forma dello spazio disponibile: niente bande vuote ai lati o sopra
+  const VH = Math.round(Math.min(largo ? 1100 : 1400, Math.max(largo ? 560 : 640, (largo ? 1200 : 600) * (h / Math.max(1, w)))));
   const orizzonte = largo ? 150 : 170;
   // Disposizione ad anelli: io al centro del prato, poi chi è collegato a me (anello 1),
   // poi chi è collegato a loro (anello 2) vicino alla propria persona. I fili diventano raggi: niente grovigli.
@@ -158,13 +161,13 @@ export function SchermataGiardino() {
   const fs = largo ? 26 : 32;
 
   return (
-    <section className="px-3 pt-2 pb-4 max-w-6xl mx-auto">
-      <h1 className="font-serif text-[28px] sm:text-[34px] leading-tight text-center px-2">
+    <section className="px-3 pt-1 max-w-6xl mx-auto flex flex-col h-[calc(100dvh/var(--zoom,1)-250px)] min-h-[260px]">
+      <h1 className="font-serif text-[28px] sm:text-[34px] leading-tight text-center px-2 shrink-0">
         Il vostro giardino: <span className="text-oro-300">{gesti} {gesti === 1 ? 'gesto' : 'gesti'} di cura</span> oggi
       </h1>
-      <p className="text-center text-[18px] text-[var(--testo-tenue)] mb-2">Tocca un fiore per vederlo da vicino. I fili d’oro sotto terra uniscono chi si prende cura l’uno dell’altro: più sono luminosi, più il legame è forte.</p>
-      <div ref={ref} className="rounded-[28px] overflow-hidden border border-white/10 shadow-2xl">
-        <svg viewBox={`0 0 ${VW} ${VH}`} className="block w-full h-auto" role="group" aria-label={`Giardino con ${ids.length} fiori`}>
+      <p className="hidden sm:block text-center text-[17px] text-[var(--testo-tenue)] mb-2 shrink-0">Tocca un fiore per vederlo da vicino. I fili d’oro sotto terra uniscono chi si prende cura l’uno dell’altro: più sono luminosi, più il legame è forte.</p>
+      <div ref={ref} className="flex-1 min-h-0 flex justify-center">
+        <svg viewBox={`0 0 ${VW} ${VH}`} className="block h-full w-full rounded-[28px] border border-white/10 shadow-2xl" role="group" aria-label={`Giardino con ${ids.length} fiori`}>
           <defs>
             <linearGradient id="g-cielo" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={notte ? '#070B18' : '#9FD4F5'} />

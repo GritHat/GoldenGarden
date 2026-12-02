@@ -75,12 +75,12 @@ export function SchermataFiore() {
       )}
 
       <div className={semplice ? 'w-full mx-auto flex flex-col items-center gap-3 md:grid md:grid-cols-[1.35fr_1fr] md:gap-8 md:items-stretch md:min-h-[calc(100dvh/var(--zoom,1)-275px)]' : 'lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:items-center'}>
-        <div className={`w-full ${semplice ? "md:flex md:flex-col md:h-[calc(100dvh/var(--zoom,1)-275px)] md:min-h-[320px]" : ""}`}>
+        <div className={`w-full ${semplice ? "md:flex md:flex-col md:justify-center" : ""}`}>
           <h1 className="font-serif text-[34px] leading-tight text-center">{mio ? 'Il tuo fiore' : `Il fiore di ${persona.nome}`}</h1>
           <p className="text-center text-[19px] text-[var(--testo-tenue)]">
             {aperti === 0 ? 'Oggi i petali aspettano il primo gesto' : aperti === petali.length ? 'Oggi è tutto fiorito!' : `${aperti} petali su ${petali.length} aperti oggi`}
           </p>
-          <div className={`mx-auto w-full ${semplice ? "max-w-none [&_svg]:max-h-[calc(20vh/var(--zoom,1))] md:[&_svg]:max-h-none md:[&_svg]:h-full md:flex-1 md:min-h-0" : "max-w-[520px]"} -mt-2`}>
+          <div className={`mx-auto w-full ${semplice ? "max-w-none [&_svg]:max-h-[calc(20vh/var(--zoom,1))] md:[&_svg]:max-h-none md:[&_svg]:h-[calc(58dvh/var(--zoom,1))]" : "max-w-[520px]"} -mt-2`}>
             <Fiore pien={pien} crescita={media} festa icone etichetta={etichetta} />
           </div>
           {mic.sentito && <p className="text-center text-[18px] mt-3 text-[var(--testo-tenue)]">Ho sentito: «{mic.sentito}»</p>}
