@@ -75,6 +75,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
   const cr = Math.max(0, Math.min(1, crescita));
   const H = (etichette ? 105 : 170) + (etichette ? 70 : 190) * cr;
   const passo = 360 / Math.max(1, visibili.length);
+  const giro = visibili.length === 4 ? 45 : 0; // 4 petali: a X, non a +
   const nFoglie = 1 + Math.round(cr * 3);
   const completi = valori.filter((v) => v >= 1).length;
   const colore = (id: PetaloId) => (notte ? TONI[id].notte : TONI[id].giorno);
@@ -87,7 +88,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
     prima.current = pien;
     if (!festa || !prev) return;
     const nuovi = visibili.map((p, i) => ({ p, i })).filter(({ p }) => (pien[p.id] ?? 0) >= 1 && (prev[p.id] ?? 0) < 1)
-      .map(({ p, i }) => ({ k: Date.now() + i, ang: -90 + i * passo, col: colore(p.id) }));
+      .map(({ p, i }) => ({ k: Date.now() + i, ang: -90 + i * passo + giro, col: colore(p.id) }));
     if (!nuovi.length) return;
     setScoppi((v) => [...v, ...nuovi]);
     const t = setTimeout(() => setScoppi((v) => v.filter((x) => !nuovi.includes(x))), 2400);
@@ -131,7 +132,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
           <g transform={`scale(${scala})`}>
             {/* sagome tratteggiate: la meta di ogni petalo */}
             {(grande || etichette) && visibili.map((p, i) => (
-              <g key={`s${p.id}`} transform={`rotate(${i * passo})`}>
+              <g key={`s${p.id}`} transform={`rotate(${i * passo + giro})`}>
                 <path d={formaPetalo(SAGOMA_L, SAGOMA_W)} fill={colore(p.id)} fillOpacity={notte ? 0.08 : 0.1} stroke={colore(p.id)} strokeOpacity={T.sagoma} strokeWidth="2.2" strokeDasharray="6 7" />
               </g>
             ))}
@@ -143,7 +144,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
               const W = MIN_W + (SAGOMA_W - MIN_W) * v;
               const col = colore(p.id);
               return (
-                <g key={p.id} transform={`rotate(${i * passo})`}>
+                <g key={p.id} transform={`rotate(${i * passo + giro})`}>
                   {/* bocciolo neutro sotto, poi il colore che sale */}
                   <path d={formaPetalo(MIN_L, MIN_W)} fill={T.bocciolo} />
                   <motion.path initial={false} animate={{ d: formaPetalo(L, W), opacity: v > 0 ? 1 : 0 }} transition={molla} fill={col} />
@@ -166,7 +167,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
             {etichette && visibili.map((p, i) => {
               const e = etichette[p.id];
               if (!e) return null;
-              const a = ((-90 + i * passo) * Math.PI) / 180;
+              const a = ((-90 + i * passo + giro) * Math.PI) / 180;
               const d = SAGOMA_L + 50; // fuori dalla sagoma: il testo non copre mai i petali
               const x = Math.cos(a) * d, y = Math.sin(a) * d;
               return (
@@ -182,9 +183,10 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
             {/* icone (se non ci sono etichette) */}
             {!etichette && icone && visibili.map((p, i) => {
               // l'icona sta al centro della sagoma: dentro il petallo quando cresce, nel tratteggio quando è ancora da fare
-              const a = ((-90 + i * passo) * Math.PI) / 180;
-              const d = SAGOMA_L * 0.62;
-              const fs = grande ? 36 : 26;
+              // l'icona sta appena fuori dalla punta della sagoma del suo petalo
+              const a = ((-90 + i * passo + giro) * Math.PI) / 180;
+              const fs = grande ? 38 : 26;
+              const d = SAGOMA_L + fs * 0.8;
               return (
                 <text key={`i${p.id}`} x={(Math.cos(a) * d).toFixed(1)} y={(Math.sin(a) * d + fs * 0.35).toFixed(1)}
                   textAnchor="middle" fontSize={fs} aria-hidden opacity={valori[i] > 0 ? 1 : 0.5}
@@ -263,10 +265,10 @@ export function Fiore({ etichetta, larghezza, ...p }: FioreProps & { etichetta: 
   const grande = (p.dettaglio ?? 'grande') === 'grande';
   const cr = Math.max(0, Math.min(1, p.crescita));
   const H = (p.etichette ? 105 : 170) + (p.etichette ? 70 : 190) * cr;
-  const top = Math.round(H + (p.etichette ? 230 : grande ? 160 : 150));
-  const meta = p.etichette ? 300 : grande ? 200 : 150;
+  const top = Math.round(H + (p.etichette ? 230 : grande ? 185 : 150));
+  const meta = p.etichette ? 300 : grande ? 215 : 150;
   return (
-    <svg viewBox={`${-meta} ${-top} ${meta * 2} ${top + (p.etichette ? Math.max(40, SAGOMA_L + 50 + 40 - H) : 40)}`} width={larghezza ?? '100%'} role="img" aria-label={etichetta} className="overflow-visible block mx-auto" style={{ maxWidth: '100%' }}>
+    <svg viewBox={`${-meta} ${-top} ${meta * 2} ${top + (p.etichette ? Math.max(40, SAGOMA_L + 50 + 40 - H) : grande ? Math.max(40, (SAGOMA_L + 50) * 0.82 - H + 30) : 40)}`} width={larghezza ?? '100%'} role="img" aria-label={etichetta} className="overflow-visible block mx-auto" style={{ maxWidth: '100%' }}>
       {grande && <Prato larghezza={240} />}
       <FioreG {...p} />
     </svg>
