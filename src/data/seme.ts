@@ -1,0 +1,47 @@
+// Dati di partenza della demo: persone, luoghi e terapie INVENTATI. Nessun dato reale.
+import type { Collezioni, Filo, Persona, Promemoria, Terapia } from '../core/model';
+
+const P = (p: Persona) => [p.id, p] as const;
+const F = (a: string, b: string, forza: number, origine: Filo['origine'] = 'famiglia'): readonly [string, Filo] => [`f-${a}-${b}`, { id: `f-${a}-${b}`, a, b, forza, creato: 0, origine }];
+
+export function semeIniziale(): Partial<Collezioni> {
+  const persone = Object.fromEntries([
+    P({ id: 'franco', nome: 'Franco', ruolo: 'persona', attenzionata: true, eta: 79, descrizione: 'vive da solo, ama l’orto', colore: '#F5B942', casa: { x: 4, y: 3 }, semplice: true }),
+    P({ id: 'anna', nome: 'Anna', ruolo: 'familiare', eta: 52, descrizione: 'la figlia', colore: '#E76F51', casa: { x: 9, y: 1 } }),
+    P({ id: 'leo', nome: 'Leo', ruolo: 'familiare', eta: 16, descrizione: 'il nipote', colore: '#4FB3E8', casa: { x: 9, y: 2 } }),
+    P({ id: 'rosa', nome: 'Rosa', ruolo: 'vicino', eta: 63, descrizione: 'vicina, stesso pianerottolo', colore: '#D46A9A', casa: { x: 5, y: 3 } }),
+    P({ id: 'ioana', nome: 'Ioana', ruolo: 'amico', eta: 45, descrizione: 'assistente familiare', colore: '#9B7BE0', casa: { x: 2, y: 5 } }),
+    P({ id: 'lucia', nome: 'Lucia', ruolo: 'persona', attenzionata: true, eta: 84, descrizione: 'vive sola, ama camminare', colore: '#FFD36E', casa: { x: 7, y: 6 }, semplice: true }),
+    P({ id: 'giovanni', nome: 'Giovanni', ruolo: 'persona', attenzionata: true, eta: 88, descrizione: 'vive solo, terzo piano', colore: '#C9A86A', casa: { x: 1, y: 2 }, semplice: true }),
+    P({ id: 'marco', nome: 'Marco', ruolo: 'volontario', eta: 17, descrizione: 'volontario di quartiere', colore: '#5BC27A', casa: { x: 6, y: 1 } }),
+    P({ id: 'teresa', nome: 'Teresa', ruolo: 'vicino', eta: 67, descrizione: 'vive sola, va al mercato', colore: '#F08A5D', casa: { x: 3, y: 7 } }),
+  ]);
+  const fili = Object.fromEntries([
+    F('franco', 'anna', 1), F('franco', 'leo', 0.9), F('franco', 'rosa', 0.6, 'quartiere'), F('franco', 'ioana', 0.8),
+    F('anna', 'leo', 1), F('lucia', 'marco', 0.4, 'quartiere'), F('teresa', 'rosa', 0.3, 'quartiere'),
+  ]);
+  const terapie: Record<string, Terapia> = {
+    't-franco': {
+      id: 't-franco', persona: 'franco', medico: 'Dott.ssa Bianchi, medico di famiglia (nome inventato)',
+      testoMedico: 'Una compressa al mattino dopo colazione e una la sera dopo cena. Non saltare i pasti. Per qualsiasi dubbio chiamami in ambulatorio.',
+      principioAttivo: 'metformina', orari: ['08:30', '20:30'], dal: '2026-10-01',
+    },
+    't-lucia': {
+      id: 't-lucia', persona: 'lucia', medico: 'Dott. Rinaldi, medico di famiglia (nome inventato)',
+      testoMedico: 'Una compressa ogni mattina alla stessa ora. Misura la pressione come ti ho mostrato e porta il quaderno alla prossima visita.',
+      principioAttivo: 'ramipril', orari: ['09:00'], dal: '2026-09-15',
+    },
+  };
+  const promemoria: Record<string, Promemoria> = {
+    'p-leo-franco': {
+      id: 'p-leo-franco', da: 'leo', per: 'franco', tipo: 'chiamata-programmata', titolo: 'Buongiorno nonno!',
+      testo: 'Buongiorno nonno! È l’ora della compressa del mattino, come ha scritto la dottoressa. Dopo, un bel bicchiere d’acqua. Ti voglio bene!',
+      ora: '08:30', ricorrenza: { tipo: 'ogni-giorno' }, petalo: 'terapia', attivo: true, creato: 0,
+    },
+    'p-anna-franco': {
+      id: 'p-anna-franco', da: 'anna', per: 'franco', tipo: 'promemoria', titolo: 'Verdura a pranzo',
+      testo: 'Papà, a pranzo ci sono gli spinaci che ti ho lasciato in frigo.', ora: '12:30', ricorrenza: { tipo: 'ogni-giorno' }, petalo: 'fruttaVerdura', attivo: true, creato: 0,
+    },
+  };
+  return { persone, fili, terapie, promemoria };
+}

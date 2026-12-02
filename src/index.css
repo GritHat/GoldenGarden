@@ -1,0 +1,37 @@
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/fraunces/400.css';
+@import '@fontsource/fraunces/600.css';
+@import '@fontsource/fraunces/400-italic.css';
+@import '@fontsource/caveat/500.css';
+@import '@fontsource/caveat/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --notte-900: #0B1020;
+  --notte-800: #111830;
+  --notte-700: #18213D;
+  --carta-50: #FBF5E9;
+  --oro-300: #FFD36E;
+  --testo-tenue: #A9B3D1;
+  color-scheme: dark;
+}
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(120% 80% at 50% 0%, #18213D 0%, #0B1020 60%);
+  background-color: #0B1020;
+  color: #FBF5E9;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+/* testo grande per chi usa l'interfaccia semplice */
+.semplice { font-size: 22px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid #FFD36E; outline-offset: 3px;
+}
+.pb-sicura { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
