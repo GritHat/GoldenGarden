@@ -153,12 +153,27 @@ function SchermoChiamata() {
   useEffect(() => { if (c.fase !== 'in-corso') return; const t = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(t); }, [c.fase]);
   const p = c.con ? persona(c.con) : undefined;
   const aperto = c.fase !== 'nessuna' && !!p;
+  // vivavoce: solo nell'app Android (il browser non permette di scegliere l'altoparlante)
+  const ponte = nativo();
+  const [vivavoce, setVivavoce] = useState(false);
+  // all'inizio della chiamata: auricolare, come un telefono normale; alla fine si torna allo stato normale
+  const toccato = useRef(false);
+  useEffect(() => {
+    if (c.fase !== 'in-corso' || !ponte?.vivavoce) return;
+    toccato.current = false;
+    setVivavoce(false);
+    // la WebView sceglie l'altoparlante qualche istante dopo l'avvio dell'audio: riapplichiamo l'auricolare
+    const tempi = [0, 700, 1600, 3000].map((ms) => setTimeout(() => { if (!toccato.current) ponte.vivavoce?.(false); }, ms));
+    return () => tempi.forEach(clearTimeout);
+  }, [c.fase, ponte]);
+  useEffect(() => { if ((c.fase === 'finita' || c.fase === 'nessuna') && vivavoce) { ponte?.vivavoce?.(false); setVivavoce(false); } }, [c.fase, vivavoce, ponte]);
+  const cambiaVivavoce = () => { toccato.current = true; const v = !vivavoce; setVivavoce(v); ponte?.vivavoce?.(v); };
   return (
     <AnimatePresence>
       {aperto && p && (
         <motion.div key="chiamata" role="dialog" aria-modal="true" aria-label={`Chiamata con ${p.nome}`}
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-between px-6 py-[max(40px,env(safe-area-inset-top))] text-center"
+          className="sempre-scuro fixed inset-0 z-[60] flex flex-col items-center justify-between px-6 py-[max(40px,env(safe-area-inset-top))] text-center"
           style={{ background: `radial-gradient(90% 60% at 50% 30%, color-mix(in srgb, ${p.colore} 30%, #18213D) 0%, #0B1020 70%)` }}>
           <div className="mt-6">
             <p className="text-[22px] text-[var(--testo-tenue)]">
@@ -176,6 +191,12 @@ function SchermoChiamata() {
                 <Bottone tono="rosso" grande onClick={rifiuta} label="Rifiuta la chiamata" className="min-h-[96px] text-[26px]">Rifiuta</Bottone>
                 <Bottone tono="verde" grande onClick={rispondi} label="Rispondi alla chiamata" className="min-h-[96px] text-[26px]">Rispondi</Bottone>
               </div>
+            )}
+            {(c.fase === 'in-uscita' || c.fase === 'in-corso') && ponte?.vivavoce && (
+              <button onClick={cambiaVivavoce} aria-pressed={vivavoce} aria-label={vivavoce ? 'Vivavoce attivo: tocca per spegnerlo' : 'Attiva il vivavoce'}
+                className={`w-full min-h-[84px] mb-4 rounded-[28px] text-[26px] font-bold border-4 flex items-center justify-center gap-3 ${vivavoce ? 'bg-carta-50 text-notte-900 border-carta-50' : 'bg-transparent text-carta-50 border-white/40'}`}>
+                <span aria-hidden>{vivavoce ? '🔊' : '🔈'}</span> {vivavoce ? 'Vivavoce acceso' : 'Vivavoce'}
+              </button>
             )}
             {(c.fase === 'in-uscita' || c.fase === 'in-corso') && (
               <Bottone tono="rosso" grande onClick={() => chiudi()} label="Chiudi la chiamata" className="w-full min-h-[104px] text-[30px]">Chiudi</Bottone>
@@ -229,7 +250,7 @@ function ChiamataProgrammata({ p, onFatto, onPiuTardi }: { p: Promemoria; onFatt
 
   return (
     <motion.div role="dialog" aria-modal="true" aria-label={`${nome} ti chiama`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[55] flex flex-col items-center justify-between px-6 py-[max(36px,env(safe-area-inset-top))] text-center overflow-y-auto"
+      className="sempre-scuro fixed inset-0 z-[55] flex flex-col items-center justify-between px-6 py-[max(36px,env(safe-area-inset-top))] text-center overflow-y-auto"
       style={{ background: `radial-gradient(90% 60% at 50% 30%, color-mix(in srgb, ${da?.colore ?? '#FFD36E'} 30%, #18213D) 0%, #0B1020 70%)` }}>
       <div className="mt-4">
         <p className="text-[22px] text-[var(--testo-tenue)]">{fase === 'squilla' ? 'Chiamata in arrivo' : fase === 'ascolta' ? `${nome} ti dice:` : 'Fine del messaggio'}</p>

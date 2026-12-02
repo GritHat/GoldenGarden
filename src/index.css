@@ -91,3 +91,14 @@ html.chiaro .bg-inchiostro-800, html.chiaro .bg-inchiostro-800 .text-carta-50, h
 
 /* Grandezza del testo: si ingrandiscono intestazione e contenuto, non la barra fissa in basso */
 .zoomabile { zoom: var(--zoom, 1); }
+
+/* Schermate di chiamata: sfondo scuro fisso anche nel tema chiaro → testi chiari, contrasto AA */
+.sempre-scuro { color: #FBF5E9; --testo-tenue: #C9D2E6; }
+html.chiaro .sempre-scuro .text-carta-50 { color: #FBF5E9; }
+html.chiaro .sempre-scuro [class*="border-white"] { border-color: rgba(255, 255, 255, .45); }
+html.chiaro .sempre-scuro .bg-notte-700, html.chiaro .sempre-scuro .bg-notte-800 { background-color: #18213D; }
+html.chiaro .sempre-scuro .bg-carta-50 { background-color: #FBF5E9; }
+html.chiaro .sempre-scuro .text-oro-300 { color: #FFD36E; }
+
+/* Nessuno scorrimento laterale: niente pagina più larga dello schermo */
+html, body { overflow-x: clip; }

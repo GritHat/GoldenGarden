@@ -150,7 +150,7 @@ export function App() {
                 aria-label={v.id === 'avvisi' ? `Notifiche: ${nonLetti} nuove` : undefined}
                 className={`relative w-full flex flex-col items-center gap-1 py-2 px-0.5 text-[11.5px] sm:text-[14px] font-bold leading-tight text-center break-words ${schermata === v.id ? 'text-oro-300' : 'text-[var(--testo-tenue)]'}`}>
                 <Icona d={v.icona} />
-                {v.id === 'avvisi' && nonLetti > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-[22px] h-[22px] px-1 rounded-full bg-rosso112 text-white text-[13px] font-bold flex items-center justify-center" aria-hidden>{nonLetti}</span>}
+                {v.id === 'avvisi' && nonLetti > 0 && <span className="absolute top-1 left-1/2 ml-0.5 min-w-[22px] h-[22px] px-1 rounded-full bg-rosso112 text-white text-[13px] font-bold flex items-center justify-center" aria-hidden>{nonLetti}</span>}
                 {me.semplice && v.id === 'rete' ? 'Le mie persone' : v.nome}
               </button>
             </li>

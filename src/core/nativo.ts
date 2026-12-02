@@ -13,6 +13,8 @@ type Ponte = {
   ascolta?: () => void;
   parla?: (testo: string) => void;
   chiama?: (numero: string) => void;
+  /** vivavoce durante le chiamate (altoparlante del telefono) */
+  vivavoce?: (attivo: boolean) => void;
   versione?: () => string;
 };
 

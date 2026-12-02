@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
             javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false; textZoom = 100
+            setSupportZoom(false); builtInZoomControls = false; displayZoomControls = false
             setSupportMultipleWindows(false)
         }
         // Pagine interne (eventuali) da assets/, come in FarmaScudo
@@ -367,6 +368,21 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun parla(testo: String?) = runOnUiThread {
             val t = testo ?: return@runOnUiThread
             if (ttsPronta) diciOra(t) else daDire = t
+        }
+
+        /** Vivavoce nelle chiamate WebRTC: sceglie l'altoparlante del telefono o torna all'auricolare. */
+        @JavascriptInterface fun vivavoce(attivo: Boolean) = runOnUiThread {
+            val am = getSystemService(android.media.AudioManager::class.java) ?: return@runOnUiThread
+            am.mode = android.media.AudioManager.MODE_IN_COMMUNICATION
+            if (Build.VERSION.SDK_INT >= 31) {
+                // acceso: altoparlante; spento: auricolare (come una normale telefonata)
+                val tipo = if (attivo) android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else android.media.AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+                val d = am.availableCommunicationDevices.firstOrNull { it.type == tipo }
+                if (d != null) am.setCommunicationDevice(d) else am.clearCommunicationDevice()
+            } else {
+                @Suppress("DEPRECATION")
+                am.isSpeakerphoneOn = attivo
+            }
         }
 
         @JavascriptInterface fun chiama(numero: String?) = runOnUiThread { componi(numero ?: "") }
