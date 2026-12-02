@@ -53,9 +53,13 @@ export function SchermataRete() {
   const nonLetti = (da: Id) => Object.values(stato.messaggi).filter((m) => m.da === da && m.a === io && !m.letto).length;
   const n = lista.length;
   const raggio = n <= 3 ? 150 : n <= 7 ? 152 : 158;
+  const piccola = n <= 3;
+  const CY = piccola ? LATO * 0.64 : C; // con il ventaglio in alto, io sto più in basso
+  const VY = piccola ? LATO * 0.14 : 0, VH = piccola ? LATO * 0.72 : LATO; // parte visibile del disegno
+  const topPct = (y: number) => `${((y - VY) / VH) * 100}%`;
   const nodi = lista.map((o, i) => {
     const ang = n <= 3 ? -Math.PI / 2 + (i - (n - 1) / 2) * (Math.PI * 0.62) : -Math.PI / 2 + (i / n) * Math.PI * 2;
-    return { ...o, x: C + Math.cos(ang) * raggio, y: C + Math.sin(ang) * raggio };
+    return { ...o, x: C + Math.cos(ang) * raggio * (piccola ? 0.92 : 1), y: CY + Math.sin(ang) * raggio * (piccola ? 0.95 : 1) };
   });
   const perMe = Object.values(stato.promemoria).filter((p) => p.per === io && p.attivo);
   const pos = new Map(nodi.map((o) => [o.persona.id, o]));
@@ -68,17 +72,17 @@ export function SchermataRete() {
       <h1 className="font-serif text-[32px] leading-tight">La mia rete</h1>
       <p className="text-[19px] text-[var(--testo-tenue)]">Tocca una persona per mandarle un vocale, un promemoria o chiamarla.</p>
 
-      <div className="relative w-full max-w-[520px] mx-auto aspect-square mt-2 select-none">
+      <div className={`relative w-full max-w-[520px] mx-auto ${piccola ? 'aspect-[25/18]' : 'aspect-square'} mt-2 select-none`}>
         <div className="absolute inset-[12%] rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,211,110,.12) 0%, rgba(255,211,110,0) 70%)' }} />
-        <svg viewBox={`0 0 ${LATO} ${LATO}`} className="absolute inset-0 w-full h-full" aria-hidden>
+        <svg viewBox={`0 ${VY} ${LATO} ${VH}`} className="absolute inset-0 w-full h-full" aria-hidden>
           {/* fili tra le persone della mia rete (si conoscono tra loro) */}
           {tra.map((t) => (
             <line key={t.id} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} stroke="rgba(255,211,110,.45)" strokeWidth={1.5 + t.forza * 2} strokeDasharray="3 7" strokeLinecap="round" />
           ))}
-          {nodi.map((o, i) => <FiloOro key={o.filo.id} d={retta(C, C, o.x, o.y)} forza={o.filo.forza} i={i} vivo={online.includes(o.persona.id)} />)}
+          {nodi.map((o, i) => <FiloOro key={o.filo.id} d={retta(C, CY, o.x, o.y)} forza={o.filo.forza} i={i} vivo={online.includes(o.persona.id)} />)}
         </svg>
         {/* io al centro: il centro del volto coincide con l'origine dei fili */}
-        <div className="absolute" style={{ left: '50%', top: '50%' }}>
+        <div className="absolute" style={{ left: '50%', top: topPct(CY) }}>
           <div className="-translate-x-1/2 -translate-y-1/2">
             <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 16 }}>
               <Volto p={me} size={92} alone online={online.includes(me.id)} />
@@ -87,7 +91,7 @@ export function SchermataRete() {
           <span className="absolute left-1/2 -translate-x-1/2 top-[50px] rounded-xl bg-black/60 px-2.5 py-0.5 text-[18px] font-bold whitespace-nowrap">Io</span>
         </div>
         {nodi.map((o, i) => (
-          <div key={o.persona.id} className="absolute" style={{ left: `${(o.x / LATO) * 100}%`, top: `${(o.y / LATO) * 100}%` }}>
+          <div key={o.persona.id} className="absolute" style={{ left: `${(o.x / LATO) * 100}%`, top: topPct(o.y) }}>
             <div className="-translate-x-1/2 -translate-y-1/2">
             <motion.button onClick={() => setScelta(o.persona.id)}
               aria-label={`${o.persona.nome}, ${o.persona.descrizione ?? o.persona.ruolo}, ${parolaForza(o.filo.forza)}${online.includes(o.persona.id) ? ', online' : ''}${nonLetti(o.persona.id) ? `, ${nonLetti(o.persona.id)} messaggi nuovi` : ''}`}
