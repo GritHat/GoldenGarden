@@ -274,7 +274,7 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
             <g key={`luogo-${id}`} onPointerEnter={() => setVedo(`L:${id}`)} onPointerLeave={() => setVedo((v) => (v === `L:${id}` ? null : v))}
               onClick={() => setVedo((v) => (v === `L:${id}` ? null : `L:${id}`))} style={{ cursor: 'pointer' }}>
               <circle cx={CENTRO_LUOGO[id].x} cy={CENTRO_LUOGO[id].y} r={50} fill="transparent" />
-              {(luoghiAccesi.includes(id) || vedo === `L:${id}`) && <Etichetta p={CENTRO_LUOGO[id]} testo={LUOGHI[id].nome} colore={LUOGHI[id].colore} dy={6} grande />}
+              {vedo === `L:${id}` && <Etichetta p={CENTRO_LUOGO[id]} testo={LUOGHI[id].nome} colore={LUOGHI[id].colore} dy={6} grande />}
             </g>
           ))}
 
