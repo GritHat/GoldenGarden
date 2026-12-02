@@ -62,6 +62,8 @@ export function SchermataGiardino() {
   }, [ids, cols, righe, VW, VH, largo, orizzonte]);
 
   const fili = Object.values(stato.fili).filter((f) => pos[f.a] && pos[f.b]);
+  // il filo si attacca alla base del fiore (dove esce dalla terra)
+  const radice = (q: { y: number; k: number }) => q.y + 6;
   const stelle = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ x: rnd(i) * VW, y: rnd(i + 99) * (orizzonte - 20), r: 0.6 + rnd(i + 7) * 1.6, d: 2 + rnd(i + 5) * 4 })), [VW, orizzonte]);
   const lucciole = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ x: rnd(i + 200) * VW, y: orizzonte + 40 + rnd(i + 300) * (VH - orizzonte - 80), d: 6 + rnd(i) * 8 })), [VW, VH, orizzonte]);
   const scala = largo ? 0.78 : 0.72;
@@ -72,7 +74,7 @@ export function SchermataGiardino() {
       <h1 className="font-serif text-[28px] sm:text-[34px] leading-tight text-center px-2">
         Il vostro giardino: <span className="text-oro-300">{gesti} {gesti === 1 ? 'gesto' : 'gesti'} di cura</span> oggi
       </h1>
-      <p className="text-center text-[18px] text-[var(--testo-tenue)] mb-2">Tocca un fiore per vederlo da vicino.</p>
+      <p className="text-center text-[18px] text-[var(--testo-tenue)] mb-2">Tocca un fiore per vederlo da vicino. I fili d’oro sotto terra uniscono chi si prende cura l’uno dell’altro: più sono luminosi, più il legame è forte.</p>
       <div ref={ref} className="rounded-[28px] overflow-hidden border border-white/10 shadow-2xl">
         <svg viewBox={`0 0 ${VW} ${VH}`} className="block w-full h-auto" role="group" aria-label={`Giardino con ${ids.length} fiori`}>
           <defs>
@@ -102,20 +104,28 @@ export function SchermataGiardino() {
           <path d={`M0 ${orizzonte + 20} Q ${VW * 0.25} ${orizzonte - 50} ${VW * 0.5} ${orizzonte + 10} T ${VW} ${orizzonte - 10} V ${VH} H 0 Z`} fill="#15342F" />
           <path d={`M0 ${orizzonte + 60} Q ${VW * 0.3} ${orizzonte + 10} ${VW * 0.62} ${orizzonte + 55} T ${VW} ${orizzonte + 40} V ${VH} H 0 Z`} fill="url(#g-prato)" />
 
-          {/* fili d'oro sotto terra */}
+          {/* fili d'oro sotto terra: partono da una radice luminosa sotto il nome di ogni fiore */}
           {fili.map((f) => {
             const a = pos[f.a], b = pos[f.b];
-            const prof = 40 + Math.abs(a.x - b.x) * 0.08;
-            const d = `M ${a.x} ${a.y + 4} C ${a.x} ${a.y + prof} ${b.x} ${b.y + prof} ${b.x} ${b.y + 4}`;
+            const ya = radice(a), yb = radice(b);
+            const fondo = Math.min(VH - 12, Math.max(ya, yb) + 34 + Math.abs(a.x - b.x) * 0.22);
+            const d = `M ${a.x} ${ya} Q ${(a.x + b.x) / 2} ${fondo} ${b.x} ${yb}`;
             return (
               <g key={f.id}>
-                <path d={d} stroke="#050A10" strokeOpacity="0.55" strokeWidth="9" fill="none" strokeLinecap="round" />
-                <path d={d} stroke="#FFD36E" strokeOpacity={0.45 + f.forza * 0.5} strokeWidth={2 + f.forza * 2} fill="none" strokeLinecap="round" filter="url(#g-glow)" strokeDasharray="14 10">
-                  <animate attributeName="stroke-dashoffset" values="48;0" dur="2.4s" repeatCount="indefinite" />
+                <path d={d} stroke="#050A10" strokeOpacity="0.6" strokeWidth={8 + f.forza * 3} fill="none" strokeLinecap="round" />
+                <path d={d} stroke="#FFD36E" strokeOpacity={0.55 + f.forza * 0.45} strokeWidth={2.5 + f.forza * 3.5} fill="none" strokeLinecap="round" filter="url(#g-glow)" />
+                <path d={d} stroke="#FFF3C9" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeDasharray="2 18">
+                  <animate attributeName="stroke-dashoffset" values="40;0" dur="2.4s" repeatCount="indefinite" />
                 </path>
               </g>
             );
           })}
+          {/* radici: il punto dove il filo si attacca a ogni fiore */}
+          {ids.filter((id) => fili.some((f) => f.a === id || f.b === id)).map((id) => (
+            <g key={`r-${id}`}>
+              <circle cx={pos[id].x} cy={radice(pos[id])} r={6} fill="#FFD36E" filter="url(#g-glow)" />
+            </g>
+          ))}
 
           {/* fiori, dal fondo al davanti */}
           {[...ids].sort((x, y) => pos[x].y - pos[y].y).map((id, i) => {

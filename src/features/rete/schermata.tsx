@@ -15,13 +15,11 @@ import { collegati, demoAttiva, descriviRicorrenza, oraTra, quando } from './uti
 const LATO = 400;
 const C = LATO / 2;
 
-/** Curva morbida dal centro al nodo, che si inarca leggermente. */
-function curva(x: number, y: number, i: number) {
-  const mx = (C + x) / 2, my = (C + y) / 2;
-  const dx = x - C, dy = y - C;
-  const k = (i % 2 ? 1 : -1) * 0.18;
-  return `M ${C} ${C} Q ${mx - dy * k} ${my + dx * k}, ${x} ${y}`;
+/** Filo dritto da centro a centro: le estremità finiscono sotto i volti (opachi), così il filo "si attacca". */
+function retta(x1: number, y1: number, x2: number, y2: number) {
+  return `M ${x1} ${y1} L ${x2} ${y2}`;
 }
+const parolaForza = (f: number) => (f >= 0.8 ? 'legame forte' : f >= 0.5 ? 'legame solido' : 'legame che cresce');
 
 function FiloOro({ d, forza, i, vivo }: { d: string; forza: number; i: number; vivo: boolean }) {
   const reduce = useReducedMotion();
@@ -54,12 +52,16 @@ export function SchermataRete() {
 
   const nonLetti = (da: Id) => Object.values(stato.messaggi).filter((m) => m.da === da && m.a === io && !m.letto).length;
   const n = lista.length;
-  const raggio = n <= 4 ? 140 : n <= 7 ? 150 : 158;
+  const raggio = n <= 3 ? 150 : n <= 7 ? 152 : 158;
   const nodi = lista.map((o, i) => {
-    const ang = -Math.PI / 2 + (i / Math.max(1, n)) * Math.PI * 2 + (n === 2 ? Math.PI / 2 : 0);
+    const ang = n <= 3 ? -Math.PI / 2 + (i - (n - 1) / 2) * (Math.PI * 0.62) : -Math.PI / 2 + (i / n) * Math.PI * 2;
     return { ...o, x: C + Math.cos(ang) * raggio, y: C + Math.sin(ang) * raggio };
   });
   const perMe = Object.values(stato.promemoria).filter((p) => p.per === io && p.attivo);
+  const pos = new Map(nodi.map((o) => [o.persona.id, o]));
+  const tra = Object.values(stato.fili)
+    .filter((f) => f.a !== io && f.b !== io && pos.has(f.a) && pos.has(f.b))
+    .map((f) => ({ id: f.id, forza: f.forza, a: pos.get(f.a)!, b: pos.get(f.b)! }));
 
   return (
     <section className="px-4 pt-2 pb-6 max-w-2xl mx-auto">
@@ -69,32 +71,48 @@ export function SchermataRete() {
       <div className="relative w-full max-w-[520px] mx-auto aspect-square mt-2 select-none">
         <div className="absolute inset-[12%] rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,211,110,.12) 0%, rgba(255,211,110,0) 70%)' }} />
         <svg viewBox={`0 0 ${LATO} ${LATO}`} className="absolute inset-0 w-full h-full" aria-hidden>
-          <circle cx={C} cy={C} r={raggio} fill="none" stroke="rgba(255,211,110,.08)" strokeDasharray="2 8" />
-          {nodi.map((o, i) => <FiloOro key={o.filo.id} d={curva(o.x, o.y, i)} forza={o.filo.forza} i={i} vivo={online.includes(o.persona.id)} />)}
+          {/* fili tra le persone della mia rete (si conoscono tra loro) */}
+          {tra.map((t) => (
+            <line key={t.id} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} stroke="rgba(255,211,110,.45)" strokeWidth={1.5 + t.forza * 2} strokeDasharray="3 7" strokeLinecap="round" />
+          ))}
+          {nodi.map((o, i) => <FiloOro key={o.filo.id} d={retta(C, C, o.x, o.y)} forza={o.filo.forza} i={i} vivo={online.includes(o.persona.id)} />)}
         </svg>
-        {/* io al centro */}
-        <div className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center" style={{ left: '50%', top: '50%' }}>
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 16 }}>
-            <Volto p={me} size={92} alone online={online.includes(me.id)} />
-          </motion.div>
-          <span className="mt-1.5 rounded-xl bg-black/50 px-2.5 py-0.5 text-[18px] font-bold">Io</span>
+        {/* io al centro: il centro del volto coincide con l'origine dei fili */}
+        <div className="absolute" style={{ left: '50%', top: '50%' }}>
+          <div className="-translate-x-1/2 -translate-y-1/2">
+            <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 16 }}>
+              <Volto p={me} size={92} alone online={online.includes(me.id)} />
+            </motion.div>
+          </div>
+          <span className="absolute left-1/2 -translate-x-1/2 top-[50px] rounded-xl bg-black/60 px-2.5 py-0.5 text-[18px] font-bold whitespace-nowrap">Io</span>
         </div>
         {nodi.map((o, i) => (
-          <motion.button key={o.persona.id} onClick={() => setScelta(o.persona.id)}
-            aria-label={`${o.persona.nome}, ${o.persona.descrizione ?? o.persona.ruolo}${online.includes(o.persona.id) ? ', online' : ''}${nonLetti(o.persona.id) ? `, ${nonLetti(o.persona.id)} messaggi nuovi` : ''}`}
-            initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.93 }} whileHover={{ scale: 1.05 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.5 + 0.12 * i }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-[120px]"
-            style={{ left: `${(o.x / LATO) * 100}%`, top: `${(o.y / LATO) * 100}%` }}>
-            <Volto p={o.persona} size={68} online={online.includes(o.persona.id)} badge={nonLetti(o.persona.id)} />
-            <span className="mt-1.5 rounded-xl bg-black/55 px-2 py-0.5 text-[18px] font-bold leading-tight">{o.persona.nome}</span>
-            {o.persona.descrizione && <span className="text-[14px] leading-tight text-[var(--testo-tenue)] max-w-[118px] truncate">{o.persona.descrizione}</span>}
-          </motion.button>
+          <div key={o.persona.id} className="absolute" style={{ left: `${(o.x / LATO) * 100}%`, top: `${(o.y / LATO) * 100}%` }}>
+            <div className="-translate-x-1/2 -translate-y-1/2">
+            <motion.button onClick={() => setScelta(o.persona.id)}
+              aria-label={`${o.persona.nome}, ${o.persona.descrizione ?? o.persona.ruolo}, ${parolaForza(o.filo.forza)}${online.includes(o.persona.id) ? ', online' : ''}${nonLetti(o.persona.id) ? `, ${nonLetti(o.persona.id)} messaggi nuovi` : ''}`}
+              initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.93 }} whileHover={{ scale: 1.05 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.5 + 0.12 * i }}
+              className="relative block rounded-full">
+              <Volto p={o.persona} size={68} online={online.includes(o.persona.id)} badge={nonLetti(o.persona.id)} />
+            </motion.button>
+            </div>
+            <button onClick={() => setScelta(o.persona.id)} tabIndex={-1} className="absolute left-1/2 -translate-x-1/2 top-[38px] flex flex-col items-center w-[120px]">
+              <span className="rounded-xl bg-black/60 px-2 py-0.5 text-[18px] font-bold leading-tight">{o.persona.nome}</span>
+              {o.persona.descrizione && <span className="text-[14px] leading-tight text-[var(--testo-tenue)] max-w-[118px] truncate">{o.persona.descrizione}</span>}
+            </button>
+          </div>
         ))}
         {n === 0 && <p className="absolute inset-x-0 bottom-6 text-center text-[19px] text-[var(--testo-tenue)]">La tua rete è ancora vuota. Aggiungi qualcuno!</p>}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mt-8">
+      <ul className="mt-10 grid gap-1.5 text-[16px] text-[var(--testo-tenue)]" aria-label="Come leggere la rete">
+        <li><span className="inline-block w-8 h-[5px] rounded bg-oro-300 align-middle mr-2" />Filo d’oro: una persona della tua rete. Più è spesso, più il legame è forte.</li>
+        <li><span className="inline-block w-8 border-t-2 border-dashed border-oro-300/60 align-middle mr-2" />Tratteggio: queste persone si conoscono anche tra loro.</li>
+        <li><span className="inline-block w-3 h-3 rounded-full bg-foglia-400 align-middle mr-2 ml-2.5" /><span className="ml-2.5">Puntino verde: è collegata adesso.</span> Tocca un volto per scriverle o chiamarla.</li>
+      </ul>
+
+      <div className="grid grid-cols-2 gap-3 mt-6">
         <Bottone tono="oro" onClick={() => setAggiungi(true)}>＋ Aggiungi alla rete</Bottone>
         <Bottone tono="scuro" onClick={() => setInvita(true)}>Invita con QR</Bottone>
       </div>
