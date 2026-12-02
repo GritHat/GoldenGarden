@@ -81,12 +81,7 @@ export function SchermataFiore() {
             {aperti === 0 ? 'Oggi i petali aspettano il primo gesto' : aperti === petali.length ? 'Oggi è tutto fiorito!' : `${aperti} petali su ${petali.length} aperti oggi`}
           </p>
           <div className={`mx-auto w-full ${semplice ? "max-w-[400px]" : "max-w-[520px]"} -mt-2`}>
-            <Fiore pien={pien} crescita={media} festa etichetta={etichetta}
-              etichette={Object.fromEntries(petali.map((p) => {
-                const ob = obiettivo(stato, chi, p.id);
-                const fatto = segniDelGiorno(stato, chi).filter((x) => x.petalo === p.id).reduce((n, x) => n + x.quantita, 0);
-                return [p.id, { titolo: p.breve, fatto: fatto >= ob, stato: fatto === 0 ? 'Da segnare' : fatto >= ob ? '✓ Fatto' : `${fatto} di ${ob} ${p.unita}` }];
-              }))} />
+            <Fiore pien={pien} crescita={media} festa icone etichetta={etichetta} />
           </div>
           {semplice && (
             <div className="mt-2 w-full max-w-xl mx-auto">

@@ -181,11 +181,14 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
 
             {/* icone (se non ci sono etichette) */}
             {!etichette && icone && visibili.map((p, i) => {
+              // l'icona sta al centro della sagoma: dentro il petallo quando cresce, nel tratteggio quando è ancora da fare
               const a = ((-90 + i * passo) * Math.PI) / 180;
-              const d = 46 + 40 * valori[i];
+              const d = SAGOMA_L * 0.62;
+              const fs = grande ? 36 : 26;
               return (
-                <motion.text key={`i${p.id}`} initial={false} animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d + 9 }} transition={molla}
-                  textAnchor="middle" fontSize={24} aria-hidden opacity={valori[i] > 0 ? 1 : 0.6}>{p.icona}</motion.text>
+                <text key={`i${p.id}`} x={(Math.cos(a) * d).toFixed(1)} y={(Math.sin(a) * d + fs * 0.35).toFixed(1)}
+                  textAnchor="middle" fontSize={fs} aria-hidden opacity={valori[i] > 0 ? 1 : 0.5}
+                  style={{ filter: valori[i] > 0 ? undefined : 'grayscale(1)' }}>{p.icona}</text>
               );
             })}
 
