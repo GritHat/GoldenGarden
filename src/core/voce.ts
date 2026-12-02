@@ -13,6 +13,19 @@ if (typeof speechSynthesis !== 'undefined') {
   speechSynthesis.onvoiceschanged = scegliVoce;
 }
 
+let avvisato = false;
+/** Browser senza voci installate (es. Chromium/Thorium su Linux senza speech-dispatcher): lo diciamo una volta. */
+function avvisaSenzaVoci() {
+  if (avvisato) return;
+  avvisato = true;
+  const d = document.createElement('div');
+  d.setAttribute('role', 'alert');
+  d.textContent = 'Questo browser non ha una voce installata, quindi non posso leggere ad alta voce. Usa Google Chrome o Microsoft Edge, oppure l’app Android. I testi restano sempre scritti in grande sullo schermo.';
+  d.style.cssText = 'position:fixed;left:16px;right:16px;top:16px;z-index:9999;background:#FBF5E9;color:#0B1020;font:700 18px/1.35 system-ui;padding:16px 18px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 9000);
+}
+
 export const voceDisponibile = () => typeof speechSynthesis !== 'undefined';
 
 let stimatore: number | null = null;
@@ -22,13 +35,15 @@ let stimatore: number | null = null;
 export function parla(testo: string, { rate = 0.85, onFine, onParola }: { rate?: number; onFine?: () => void; onParola?: (i: number) => void } = {}) {
   if (stimatore !== null) { clearInterval(stimatore); stimatore = null; }
   const n = nativo();
-  if (n?.parla && typeof speechSynthesis === 'undefined') { n.parla(testo); onParola?.(testo.length); setTimeout(() => onFine?.(), Math.max(1500, testo.length * 70)); return; }
+  // nell'app Android la voce del telefono è la più affidabile: la usiamo sempre
+  if (n?.parla) { n.parla(testo); onParola?.(testo.length); setTimeout(() => onFine?.(), Math.max(1500, testo.length * 70)); return; }
   if (typeof speechSynthesis === 'undefined') {
     onParola?.(testo.length);
     onFine?.();
     return;
   }
   speechSynthesis.cancel();
+  if (speechSynthesis.getVoices().length === 0) avvisaSenzaVoci();
   const u = new SpeechSynthesisUtterance(testo);
   u.lang = 'it-IT';
   u.rate = rate;
@@ -54,7 +69,8 @@ export function parla(testo: string, { rate = 0.85, onFine, onParola }: { rate?:
   };
   u.onend = fine;
   u.onerror = fine;
-  speechSynthesis.speak(u);
+  // alcuni motori perdono la frase se speak() arriva subito dopo cancel()
+  setTimeout(() => speechSynthesis.speak(u), 60);
 }
 
 export const zitto = () => {

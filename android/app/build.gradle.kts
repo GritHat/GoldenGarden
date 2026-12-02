@@ -11,8 +11,8 @@ android {
         applicationId = "app.giardino"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
     buildTypes {
         // Per la demo: build debuggable (ispezione WebView da chrome://inspect), firmata con la chiave debug

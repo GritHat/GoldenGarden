@@ -90,6 +90,8 @@ const Sfondo = memo(function Sfondo({ scena, accesi, importanti, notte }: { scen
 
 // px sullo schermo per unità del viewBox: le etichette non scendono mai sotto i 18 px proiettati
 const ScalaCtx = createContext(1);
+// riquadro visibile della mappa: le etichette non escono mai dai bordi
+const VistaCtx = createContext<[number, number, number, number]>([-5000, -5000, 10000, 10000]);
 function Etichetta({ p, testo, sotto, colore = '#FFD36E', dy = -30, grande = false }: { p: P; testo: string; sotto?: string; colore?: string; dy?: number; grande?: boolean }) {
   const k = useContext(ScalaCtx);
   const notte = useAspetto().tema === 'scuro';
@@ -97,9 +99,15 @@ function Etichetta({ p, testo, sotto, colore = '#FFD36E', dy = -30, grande = fal
   const fsSotto = Math.max(15, 18 / k);
   const w = Math.max(testo.length * fs, (sotto?.length ?? 0) * fsSotto) * 0.54 + 26;
   const h = sotto ? fs * 1.35 + fsSotto * 1.35 : fs * 1.6;
+  const [vx, vy, vw, vh] = useContext(VistaCtx);
+  const m = 8 / Math.max(k, 0.3);
+  const x = Math.min(vx + vw - w / 2 - m, Math.max(vx + w / 2 + m, p.x));
+  let top = p.y + dy - h;
+  if (top < vy + m) top = p.y + 24; // non c'è spazio sopra: l'etichetta va sotto il punto
+  top = Math.min(vy + vh - h - m, top);
   return (
-    <g transform={`translate(${p.x} ${p.y + dy - h})`} style={{ pointerEvents: 'none' }}>
-      <path d={`M 0 ${h} L 0 ${-dy}`} stroke={colore} strokeOpacity={0.45} strokeWidth={1.2 / Math.max(k, 0.5)} />
+    <g transform={`translate(${x} ${top})`} style={{ pointerEvents: 'none' }}>
+      <path d={`M ${p.x - x} ${top < p.y ? h : 0} L ${p.x - x} ${p.y - top}`} stroke={colore} strokeOpacity={0.45} strokeWidth={1.2 / Math.max(k, 0.5)} />
       <rect x={-w / 2} y={0} width={w} height={h} rx={h / 2.4} fill={notte ? '#0B1020' : '#FFFFFF'} fillOpacity={0.94} stroke={colore} strokeWidth={2.5 / Math.max(k, 0.5)} />
       <text x={0} y={fs * 1.08} textAnchor="middle" fill={notte ? colore : '#1E2A5A'} fontSize={fs} fontWeight={700} fontFamily="Atkinson Hyperlegible, sans-serif">{testo}</text>
       {sotto && <text x={0} y={fs * 1.2 + fsSotto * 1.05} textAnchor="middle" fill={notte ? '#DDE3F5' : '#3A4566'} fontSize={fsSotto} fontFamily="Atkinson Hyperlegible, sans-serif">{sotto}</text>}
@@ -160,6 +168,7 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
     <div ref={box} className={`relative w-full h-full overflow-hidden ${className}`}>
       <style>{STILE}</style>
       <ScalaCtx.Provider value={scala}>
+      <VistaCtx.Provider value={vb}>
         <motion.svg
           viewBox={viewBox} initial={false} animate={{ viewBox } as never} transition={{ duration: 1.8, ease: [0.4, 0, 0.2, 1] }}
           className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid meet" role="img"
@@ -291,6 +300,7 @@ export function Mappa({ persone, io, fili, abbinamenti, stabili, luoghiAccesi, c
             );
           })}
         </motion.svg>
+      </VistaCtx.Provider>
       </ScalaCtx.Provider>
     </div>
   );

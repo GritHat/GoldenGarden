@@ -205,42 +205,63 @@ export function SchermataQuartiere() {
 
   const momento = d.momento && <MomentoStabile key={d.momento.altro} io={io} altro={d.momento.altro} stato={stato} />;
 
-  const amiciVisibili = semplice ? d.amici.filter((a) => a.visti >= 1) : d.amici;
-  const filiQuartiere = amiciVisibili.length > 0 && (
-          <div className="rounded-3xl bg-notte-800/80 border border-white/10 p-4">
-            <h2 className="font-serif text-[24px] mb-2">I tuoi fili di quartiere</h2>
-            <ul className="space-y-3">
-              {amiciVisibili.map((a) => (
-                <li key={a.filo.id} className="flex items-center gap-3">
-                  <Volto p={stato.persone[a.altro]} size={44} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[18px] font-bold">{nomeDi(stato, a.altro)} {a.stabile && <span className="text-oro-300 text-[15px] font-normal">· filo stabile</span>}</p>
-                    <div className="h-2.5 rounded-full bg-notte-600 mt-1" role="img" aria-label={`Forza del filo: ${Math.round(a.filo.forza * 100)} su 100`}>
-                      <motion.div className="h-full rounded-full bg-oro-300 shadow-[0_0_12px_#FFD36E]" initial={false} animate={{ width: `${Math.round(a.filo.forza * 100)}%` }} />
-                    </div>
-                    <p className="text-[15px] text-[var(--testo-tenue)] mt-1">{a.visti === 0 ? 'vi conoscete già' : a.visti === 1 ? '1 incontro insieme' : `${a.visti} incontri insieme`}</p>
-                  </div>
-                  {DEMO && !a.attivo && !a.stabile && (
-                    <button onClick={() => avantiVeloce(io, a.altro, ultimoBisogno(stato, io, a.altro), quando)} className="min-h-[56px] px-3 rounded-2xl border-2 border-dashed border-oro-300/60 text-oro-300 text-[16px]">Avanti veloce</button>
-                  )}
-                  {!a.attivo && (
-                    <button onClick={() => { rivediamoci(io, a.altro, ultimoBisogno(stato, io, a.altro), quando); setMessaggio(`Hai invitato di nuovo ${nomeDi(stato, a.altro)}, ${quando}.`); }}
-                      className="min-h-[56px] px-3 rounded-2xl bg-notte-700 border border-oro-300/50 text-[16px]">Ci rivediamo?</button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+  // Il cammino verso un filo stabile: 2 incontri (o un legame già forte). Ben visibile, con un solo tasto.
+  const progresso = (a: (typeof d.amici)[number]) => (a.stabile ? 1 : Math.min(1, Math.max(a.visti / 2, a.filo.forza / 0.6)));
+  const amiciVisibili = semplice ? d.amici.filter((a) => a.visti >= 1 || a.stabile) : d.amici;
+  const rivedi = (a: (typeof d.amici)[number]) => { rivediamoci(io, a.altro, ultimoBisogno(stato, io, a.altro), quando); setMessaggio(`Hai invitato di nuovo ${nomeDi(stato, a.altro)}, ${quando}.`); };
+  const filiQuartiere = (
+    <div className="rounded-3xl bg-notte-800/80 border-2 border-oro-300/40 p-4 sm:p-5" role="region" aria-labelledby="titolo-fili">
+      <h2 id="titolo-fili" className={`font-serif ${semplice ? 'text-[30px]' : 'text-[26px]'} leading-tight`}>{semplice ? 'Le tue nuove amicizie' : 'I tuoi nuovi fili nel quartiere'}</h2>
+      <p className={`${semplice ? 'text-[20px]' : 'text-[17px]'} text-[var(--testo-tenue)] mb-3`}>Dopo 2 incontri il filo diventa stabile e vi aggiungete alla rete.</p>
+      {amiciVisibili.length === 0 && (
+        <p className={`${semplice ? 'text-[22px]' : 'text-[18px]'} rounded-2xl bg-notte-700 p-4`}>Qui vedrai le persone che incontri. Tocca un bottone per cercare compagnia.</p>
+      )}
+      <ul className="space-y-4">
+        {amiciVisibili.map((a) => {
+          const pr = progresso(a);
+          const nome = nomeDi(stato, a.altro);
+          return (
+            <li key={a.filo.id} className={`rounded-2xl bg-notte-700 p-3 ${a.stabile ? 'ring-2 ring-oro-300' : ''}`}>
+              <div className="flex items-center gap-3">
+                <Volto p={stato.persone[a.altro]} size={semplice ? 64 : 52} />
+                <div className="flex-1 min-w-0">
+                  <p className={`${semplice ? 'text-[26px]' : 'text-[20px]'} font-bold leading-tight`}>{nome}</p>
+                  <p className={`${semplice ? 'text-[19px]' : 'text-[16px]'} text-[var(--testo-tenue)]`}>
+                    {a.stabile ? '✓ Fa parte della tua rete' : a.visti === 0 ? 'Vi siete appena conosciuti' : `${a.visti} ${a.visti === 1 ? 'incontro' : 'incontri'} su 2`}
+                  </p>
+                </div>
+              </div>
+              {/* barra spessa: due tappe ben visibili */}
+              <div className="relative h-6 rounded-full bg-notte-600 mt-3 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pr * 100)} aria-label={`Amicizia con ${nome}`}>
+                <motion.div className="h-full rounded-full" style={{ background: 'var(--filo)', boxShadow: '0 0 16px var(--filo)' }} initial={false} animate={{ width: `${Math.max(6, Math.round(pr * 100))}%` }} transition={{ duration: 1 }} />
+                <span className="absolute inset-y-0 left-1/2 w-1 bg-notte-800/70" aria-hidden />
+              </div>
+              {!a.attivo && !a.stabile && (
+                <button onClick={() => rivedi(a)} className={`mt-3 w-full rounded-2xl bg-oro-300 text-notte-900 font-bold ${semplice ? 'min-h-[72px] text-[24px]' : 'min-h-[56px] text-[19px]'}`}>
+                  Rivediamoci con {nome}
+                </button>
+              )}
+              {a.attivo && !a.stabile && <p className={`mt-2 ${semplice ? 'text-[19px]' : 'text-[16px]'} font-bold`} style={{ color: 'var(--filo)' }}>Invito in corso…</p>}
+              {DEMO && !a.attivo && !a.stabile && (
+                <button onClick={() => avantiVeloce(io, a.altro, ultimoBisogno(stato, io, a.altro), quando)} className="mt-2 min-h-[48px] w-full rounded-2xl border-2 border-dashed border-oro-300/60 text-oro-300 text-[16px]">Avanti veloce (demo)</button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 
   if (semplice) {
     return (
-      <section className="px-4 pt-2 pb-6 max-w-3xl mx-auto flex flex-col gap-5" aria-label="Il quartiere">
+      <section className="px-4 pt-2 pb-6 max-w-[1400px] mx-auto flex flex-col gap-5" aria-label="Il quartiere">
         <h1 className="font-serif text-[32px] leading-tight">Cerco compagnia per…</h1>
-        {mappa}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6 flex flex-col gap-5">
+          {mappa}
+          <div className="lg:pt-[96px]">{filiQuartiere}</div>
+        </div>
         {schede}
         {d.schede.length === 0 && bottoni(BISOGNI_SEMPLICI)}
-        {d.schede.length === 0 && filiQuartiere}
         {d.mieAperte.length > 0 && d.schede.length === 0 && (
           <button onClick={() => d.mieAperte.forEach(ritira)} className="min-h-[56px] rounded-2xl border border-white/20 text-[20px]">Ho cambiato idea: ritira la richiesta</button>
         )}
@@ -251,7 +272,7 @@ export function SchermataQuartiere() {
   }
 
   return (
-    <section className="px-4 pt-2 pb-6 max-w-[1500px] mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-6" aria-label="Il quartiere">
+    <section className="px-4 pt-2 pb-6 max-w-[1800px] mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6" aria-label="Il quartiere">
       <div className="mb-4 lg:mb-0">
         <h1 className="font-serif text-[30px] lg:text-[36px] leading-tight mb-1">Il quartiere</h1>
         <p className="text-[18px] text-[var(--testo-tenue)] mb-3">Non sei solo: qui vicino c’è chi ha voglia della stessa cosa.</p>
