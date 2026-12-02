@@ -21,6 +21,7 @@ const VOCI: { id: Schermata; nome: string; icona: string }[] = [
   { id: 'giardino', nome: 'Giardino', icona: 'M4 20h16M7 20v-6m0 0c-2 0-3-2-3-3 2 0 3 1 3 3Zm0 0c2 0 3-2 3-3-2 0-3 1-3 3Zm10 6v-8m0 0c-2 0-3-2-3-4 2 0 3 2 3 4Zm0 0c2 0 3-2 3-4-2 0-3 2-3 4Z' },
   { id: 'quartiere', nome: 'Quartiere', icona: 'M3 21V10l5-4 5 4v11M13 21V7l4-3 4 3v14M3 21h18' },
   { id: 'terapia', nome: 'Terapia', icona: 'M7 3h10v4H7zM6 7h12v14H6zM12 11v6M9 14h6' },
+  { id: 'avvisi', nome: 'Notifiche', icona: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0' },
 ];
 
 function Icona({ d, size = 26 }: { d: string; size?: number }) {
@@ -102,9 +103,6 @@ export function App() {
         <span className={`w-2.5 h-2.5 rounded-full ${modo === 'rete' ? 'bg-foglia-400' : 'bg-grigio-400'}`} title={modo === 'rete' ? 'collegato' : 'non collegato'} />
         <div className="flex-1" />
         <button onClick={() => setAspettoAperto(true)} className="rounded-full px-3 py-2 bg-notte-700 text-[16px] font-bold min-h-[44px]" aria-label="Aspetto: grandezza del testo e colori" aria-haspopup="dialog">Aa</button>
-        <button onClick={() => vai('avvisi')} className="relative rounded-full min-w-[44px] min-h-[44px] px-3 bg-notte-700 text-[16px]" aria-label={`Avvisi: ${nonLetti} nuovi`}>
-          <span aria-hidden>🔔</span>{nonLetti > 0 && <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] rounded-full bg-oro-300 text-notte-900 text-[13px] font-bold flex items-center justify-center">{nonLetti}</span>}
-        </button>
         <button onClick={() => impostaIo(null)} className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 bg-notte-700" aria-label="Cambia persona">
           <span className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-notte-900" style={{ background: me.colore }}>{me.nome[0]}</span>
           <span className="text-[16px]">{me.nome}</span>
@@ -137,20 +135,22 @@ export function App() {
       </main>
 
       <nav className="fixed bottom-0 inset-x-0 bg-notte-900/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] z-30" aria-label="Sezioni">
-        <ul className="flex max-w-2xl mx-auto">
-          {VOCI.flatMap((v, i) => [...(i === 2 ? [(
-            <li key="parla" className="w-[84px] shrink-0 flex justify-center">
+        <ul className="flex max-w-3xl mx-auto items-end">
+          {VOCI.flatMap((v, i) => [...(i === 3 ? [(
+            <li key="parla" className="w-[88px] sm:w-[112px] shrink-0 flex justify-center">
               <button onClick={() => window.dispatchEvent(new Event('giardino:parla'))} aria-label="Parla con l'assistente"
-                className="-mt-7 w-[76px] h-[76px] rounded-full bg-oro-300 text-notte-900 border-4 border-notte-900 shadow-[0_6px_24px_rgba(255,211,110,0.45)] flex flex-col items-center justify-center">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-                <span className="text-[13px] font-bold leading-none">Parla</span>
+                className="-mt-10 sm:-mt-12 w-[86px] h-[86px] sm:w-[104px] sm:h-[104px] rounded-full bg-oro-300 text-notte-900 border-[5px] border-notte-900 shadow-[0_8px_32px_rgba(255,211,110,0.55)] ring-4 ring-oro-300/30 flex flex-col items-center justify-center active:scale-95 transition-transform">
+                <svg viewBox="0 0 24 24" className="w-9 h-9 sm:w-11 sm:h-11" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+                <span className="text-[15px] sm:text-[17px] font-bold leading-none">Parla</span>
               </button>
             </li>
           )] : []), (
-            <li key={v.id} className="flex-1">
+            <li key={v.id} className="flex-1 min-w-0">
               <button onClick={() => vai(v.id)} aria-current={schermata === v.id ? 'page' : undefined}
-                className={`w-full flex flex-col items-center gap-1 py-2.5 text-[14px] font-bold leading-tight ${schermata === v.id ? 'text-oro-300' : 'text-[var(--testo-tenue)]'}`}>
+                aria-label={v.id === 'avvisi' ? `Notifiche: ${nonLetti} nuove` : undefined}
+                className={`relative w-full flex flex-col items-center gap-1 py-2 px-0.5 text-[11.5px] sm:text-[14px] font-bold leading-tight text-center break-words ${schermata === v.id ? 'text-oro-300' : 'text-[var(--testo-tenue)]'}`}>
                 <Icona d={v.icona} />
+                {v.id === 'avvisi' && nonLetti > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-[22px] h-[22px] px-1 rounded-full bg-rosso112 text-white text-[13px] font-bold flex items-center justify-center" aria-hidden>{nonLetti}</span>}
                 {me.semplice && v.id === 'rete' ? 'Le mie persone' : v.nome}
               </button>
             </li>

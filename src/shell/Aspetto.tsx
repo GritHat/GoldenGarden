@@ -7,7 +7,7 @@ function Scelta<T extends string | number | boolean>({ titolo, valore, opzioni, 
   return (
     <fieldset className="mt-5">
       <legend className="text-[20px] font-bold mb-2">{titolo}</legend>
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={titolo}>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] gap-2" role="radiogroup" aria-label={titolo}>
         {opzioni.map((o) => (
           <button key={String(o.v)} role="radio" aria-checked={valore === o.v} onClick={() => onScegli(o.v)}
             className={`min-h-[60px] rounded-2xl border-2 px-3 py-2 text-[18px] font-bold text-left ${valore === o.v ? 'border-oro-300 bg-oro-300 text-notte-900' : 'border-white/20 bg-notte-700'}`}>
@@ -32,7 +32,7 @@ export function PannelloAspetto({ onChiudi }: { onChiudi: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center" onClick={onChiudi}>
       <div role="dialog" aria-modal="true" aria-labelledby="titolo-aspetto" onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-lg max-h-[90vh] overflow-auto rounded-t-[28px] sm:rounded-[28px] bg-notte-800 border border-white/15 p-5 pb-8">
+        className="w-full sm:max-w-lg max-h-[calc(92dvh/var(--zoom,1))] overflow-y-auto overscroll-contain rounded-t-[28px] sm:rounded-[28px] bg-notte-800 border border-white/15 p-5 pb-8">
         <div className="flex items-center justify-between">
           <h2 id="titolo-aspetto" className="font-serif text-[30px]">Aspetto</h2>
           <button ref={chiudi} onClick={onChiudi} className="min-w-[56px] min-h-[56px] rounded-full bg-notte-700 text-[22px]" aria-label="Chiudi le impostazioni">✕</button>

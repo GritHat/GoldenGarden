@@ -189,8 +189,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
               const d = SAGOMA_L + fs * 0.8;
               return (
                 <text key={`i${p.id}`} x={(Math.cos(a) * d).toFixed(1)} y={(Math.sin(a) * d + fs * 0.35).toFixed(1)}
-                  textAnchor="middle" fontSize={fs} aria-hidden opacity={valori[i] > 0 ? 1 : 0.5}
-                  style={{ filter: valori[i] > 0 ? undefined : 'grayscale(1)' }}>{p.icona}</text>
+                  textAnchor="middle" fontSize={fs} aria-hidden>{p.icona}</text>
               );
             })}
 
