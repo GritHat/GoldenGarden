@@ -37,6 +37,7 @@ async function microfono(): Promise<MediaStream | null> {
 
 function nuovaConnessione(con: Id, id: string) {
   const c = new RTCPeerConnection({ iceServers: ICE });
+  (window as unknown as { __giardinoChiamata?: RTCPeerConnection }).__giardinoChiamata = c; // diagnostica (statistiche audio)
   c.onicecandidate = (e) => { if (e.candidate) segnala(con, 'rete:ice', { id, c: e.candidate.toJSON() }); };
   c.ontrack = (e) => {
     if (!remoto) { remoto = new Audio(); remoto.autoplay = true; }
