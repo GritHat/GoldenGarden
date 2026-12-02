@@ -8,6 +8,7 @@ import { obiettivo, pienezza, segniDelGiorno } from '../../core/petali';
 import { dettaglio } from '../../shell/nav';
 import { Fiore } from './Fiore';
 import { aiutantiOggi, fioriCurabili, mediaSettimana, petaliDi, striscia } from './logica';
+import { useAspetto } from '../../core/aspetto';
 import { Avatar, SceltaGesti, segna, useConferma, useMicrofono } from './ui';
 
 const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
@@ -31,6 +32,7 @@ export function SchermataFiore() {
   const persona = stato.persone[chi];
   const [aperta, setAperta] = useState(false);
   const { mostra, vista } = useConferma();
+  const aspettoTesto = useAspetto().aspetto.testo;
   const mic = useMicrofono(persona, io, mostra);
   const chiudi = useCallback(() => setAperta(false), []);
 
@@ -41,6 +43,7 @@ export function SchermataFiore() {
   const petali = petaliDi(stato, chi);
   const aperti = petali.filter((p) => pien[p.id] > 0).length;
   const semplice = !!me.semplice;
+  const testoGrande = aspettoTesto >= 1.3; // testo molto grande: un bottone per riga, le parole non si spezzano
   const etichetta = `Fiore di ${persona.nome}: ${petali.map((p) => `${p.nome} ${Math.round(pien[p.id] * 100)}%`).join(', ')}`;
 
   const azioni = (
@@ -90,14 +93,14 @@ export function SchermataFiore() {
             <div className="mt-1 w-full md:mt-0 md:h-full md:min-h-0 md:flex md:flex-col md:justify-center">
               {/* Interfaccia semplice: un tocco = un gesto segnato. Niente menu intermedi. */}
               <p className="text-center text-[22px] font-bold mb-2">Tocca quello che hai fatto</p>
-              <div className="grid grid-cols-2 gap-3 md:flex-1 md:auto-rows-[minmax(110px,1fr)]">
+              <div className={`grid ${testoGrande ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'} gap-3 md:flex-1 md:auto-rows-[minmax(110px,1fr)]`}>
                 {petali.map((p) => {
                   const ob = obiettivo(stato, chi, p.id);
                   const fatto = Math.min(ob, segniDelGiorno(stato, chi).filter((x) => x.petalo === p.id).reduce((n, x) => n + x.quantita, 0));
                   return (
                     <motion.button key={p.id} whileTap={{ scale: 0.96 }} onClick={() => mostra(segna(chi, p.id, io))}
                       aria-label={`Ho fatto: ${TITOLI[p.id]}. Oggi ${fatto} di ${ob}`}
-                      className={`min-h-[64px] rounded-[24px] border-4 bg-notte-700 flex flex-row md:flex-col items-center justify-start md:justify-center gap-2 md:gap-0.5 px-3 md:px-2 py-1.5 text-left md:text-center ${p.id === 'terapia' ? 'col-span-2 justify-center' : ''}`}
+                      className={`min-h-[64px] rounded-[24px] border-4 bg-notte-700 flex flex-row md:flex-col items-center justify-start md:justify-center gap-2 md:gap-0.5 px-3 md:px-2 py-1.5 text-left md:text-center ${p.id === 'terapia' ? (testoGrande ? 'sm:col-span-2' : 'col-span-2 justify-center') : ''}`}
                       style={{ borderColor: p.colore }}>
                       <span className="text-[26px] md:text-[32px] leading-none shrink-0" aria-hidden>{p.icona}</span>
                       <span className="flex flex-col md:items-center">

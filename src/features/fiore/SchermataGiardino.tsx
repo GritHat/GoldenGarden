@@ -32,7 +32,8 @@ export function SchermataGiardino() {
   const io = useIo()!;
   const { ref, w, h } = useLarghezza();
   const [aperto, setAperto] = useState<Id | null>(null);
-  const notte = useAspetto().tema === 'scuro';
+  const { tema, aspetto: { testo: zTesto } } = useAspetto();
+  const notte = tema === 'scuro';
   const FILO = notte ? '#FFD36E' : '#1E6FD9';
   const ids = useMemo(() => {
     const n = network(stato, io);
@@ -68,7 +69,7 @@ export function SchermataGiardino() {
     livelli.forEach((fila, l) => fila.forEach((id) => { prof[id] = l; }));
     const separa = () => {
     // separazione: rettangolo del nome + fiore per ciascuno; io resto fermo al centro
-    const fsL = largo ? 26 : 32;
+    const fsL = (largo ? 28 : 34) * zTesto;
     const box = (id: Id) => { const n = (stato.persone[id]?.nome.length ?? 5) + (id === io ? 5 : 0); return { w: Math.max(n * fsL * 0.55 + 36, largo ? 110 : 96), h: (largo ? 175 : 120) * out[id].k }; };
     const ids2 = Object.keys(out);
     for (let it = 0; it < 80; it++) {
@@ -151,17 +152,18 @@ export function SchermataGiardino() {
     });
     separa();
     return { pos: out, padre, prof };
-  }, [ids, io, stato.fili, stato.persone, VW, VH, orizzonte, largo]);
+  }, [ids, io, stato.fili, stato.persone, VW, VH, orizzonte, largo, zTesto]);
   const visibili = ids.filter((id) => pos[id]);
 
   const fili = Object.values(stato.fili).filter((f) => pos[f.a] && pos[f.b]);
   const stelle = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ x: rnd(i) * VW, y: rnd(i + 99) * (orizzonte - 20), r: 0.6 + rnd(i + 7) * 1.6, d: 2 + rnd(i + 5) * 4 })), [VW, orizzonte]);
   const lucciole = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ x: rnd(i + 200) * VW, y: orizzonte + 40 + rnd(i + 300) * (VH - orizzonte - 80), d: 6 + rnd(i) * 8 })), [VW, VH, orizzonte]);
   const scala = largo ? 0.5 : 0.4;
-  const fs = largo ? 26 : 32;
+  const zt = useAspetto().aspetto.testo;
+  const fs = (largo ? 28 : 34) * zt;
 
   return (
-    <section className="px-2 pt-1 max-w-[1600px] mx-auto flex flex-col h-[calc(100dvh/var(--zoom,1)-178px)] min-h-[260px]" aria-label={`Il vostro giardino: ${gesti} gesti di cura oggi`}>
+    <section className="px-2 pt-1 max-w-[1600px] mx-auto flex flex-col h-[calc((100dvh-104px)/var(--zoom,1)-92px)] min-h-[260px]" aria-label={`Il vostro giardino: ${gesti} gesti di cura oggi`}>
       <h1 className="sr-only">Il vostro giardino: {gesti} {gesti === 1 ? 'gesto' : 'gesti'} di cura oggi</h1>
       <div ref={ref} className="relative flex-1 min-h-0 flex justify-center">
         <InfoGiardino gesti={gesti} />

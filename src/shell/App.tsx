@@ -7,7 +7,7 @@ import { useSchermata, vai, type Schermata } from './nav';
 import { Avvertenza } from './Sicurezza';
 import { BannerApp } from './BannerApp';
 import { PannelloAspetto } from './Aspetto';
-import { impostaSemplice } from '../core/aspetto';
+import { impostaSemplice, useAspetto } from '../core/aspetto';
 import { useEffect, useState } from 'react';
 import { SchermataFiore, SchermataGiardino, ServiziFiore } from '../features/fiore';
 import { SchermataRete, ServiziRete } from '../features/rete';
@@ -91,6 +91,8 @@ export function App() {
   const schermata = useSchermata();
   const me = io ? stato.persone[io] : undefined;
   const [aspettoAperto, setAspettoAperto] = useState(false);
+  // la barra in basso resta sempre della stessa grandezza (già grande): con 7 voci non può crescere col testo
+  const testoZoom = useAspetto().aspetto.testo;
   useEffect(() => { impostaSemplice(!!me?.semplice); }, [me?.semplice]);
   if (!io || !me) return <ScegliChi />;
   const nonLetti = Object.values(stato.avvisi).filter((a) => a.per === io && !a.letto).length;
@@ -134,7 +136,7 @@ export function App() {
         {schermata !== 'giardino' && <div className="py-6"><Avvertenza compatta /></div>}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 bg-notte-900/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] z-30" aria-label="Sezioni">
+      <nav style={{ zoom: 1 / testoZoom }} className="fixed bottom-0 inset-x-0 bg-notte-900/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] z-30" aria-label="Sezioni">
         <ul className="flex max-w-3xl mx-auto items-end">
           {VOCI.flatMap((v, i) => [...(i === 3 ? [(
             <li key="parla" className="w-[88px] sm:w-[112px] shrink-0 flex justify-center">

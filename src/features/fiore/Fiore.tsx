@@ -73,7 +73,7 @@ export function FioreG({ pien, crescita, dettaglio = 'grande', icone = false, fe
   const valori = visibili.map((p) => Math.max(0, Math.min(1, pien[p.id] ?? 0)));
   const media = valori.length ? valori.reduce((a, b) => a + b, 0) / valori.length : 0;
   const cr = Math.max(0, Math.min(1, crescita));
-  const H = (etichette ? 105 : 170) + (etichette ? 70 : 190) * cr;
+  const H = etichette ? 105 + 70 * cr : grande ? 170 + 190 * cr : 115 + 120 * cr; // nel giardino gambi più corti
   const passo = 360 / Math.max(1, visibili.length);
   const giro = visibili.length === 4 ? 45 : 0; // 4 petali: a X, non a +
   const nFoglie = 1 + Math.round(cr * 3);
