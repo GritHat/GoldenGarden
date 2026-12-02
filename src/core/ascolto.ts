@@ -91,3 +91,14 @@ export function ascolta(): Promise<string> {
     try { r.start(); } catch { chiudi(); }
   });
 }
+
+/** Microfono per vocali e chiamate (getUserMedia): disponibile solo su pagine sicure (https o localhost). */
+export function microfonoWebDisponibile(): boolean {
+  return !!(window.isSecureContext && navigator.mediaDevices?.getUserMedia);
+}
+let spiegato = false;
+export function spiegaMicrofonoBloccato() {
+  if (spiegato || microfonoWebDisponibile()) return;
+  spiegato = true;
+  avvisa('Il microfono per vocali e chiamate funziona solo se Giardino è aperto con https://. Avvia il server con «npm run dev» (https) e collega il telefono a https://<indirizzo>:5190.');
+}

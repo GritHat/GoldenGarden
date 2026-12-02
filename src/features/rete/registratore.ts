@@ -1,3 +1,4 @@
+import { spiegaMicrofonoBloccato } from '../../core/ascolto';
 // Registrazione di un messaggio vocale con MediaRecorder (max 60 s), restituito come data URL.
 import { useEffect, useRef, useState } from 'react';
 
@@ -32,7 +33,7 @@ export function useRegistratore() {
   useEffect(() => () => { try { rec.current?.state === 'recording' && rec.current.stop(); } catch { /* */ } spegni(); }, []);
 
   const avvia = async () => {
-    if (!registrazionePossibile()) { setFase('errore'); return; }
+    if (!registrazionePossibile()) { spiegaMicrofonoBloccato(); setFase('errore'); return; }
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       flusso.current = s;

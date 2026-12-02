@@ -42,6 +42,7 @@ import java.util.Locale
  */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private var riprovatoHttp = false
     private var tts: TextToSpeech? = null
     private var ttsPronta = false
     private var daDire: String? = null
@@ -112,6 +113,14 @@ class MainActivity : ComponentActivity() {
                 main.postDelayed({ consegna() }, 1200) // lascia a React il tempo di registrare suNativo()
             }
             override fun onReceivedError(v: WebView, req: WebResourceRequest, err: WebResourceError) {
+                // server avviato in http (npm run dev:http): riprova una volta senza https
+                val u = req.url.toString()
+                if (req.isForMainFrame && u.startsWith("https://") && !riprovatoHttp) {
+                    riprovatoHttp = true
+                    val http = u.replaceFirst("https://", "http://")
+                    Impostazioni.salvaServer(this@MainActivity, Impostazioni.normalizza(http.substringBefore('?').trimEnd('/')) ?: return)
+                    v.loadUrl(http); return
+                }
                 if (req.isForMainFrame) mostraIndirizzo("Non riesco a raggiungere ${Impostazioni.server(this@MainActivity)}.\nControlla che telefono e computer siano nella stessa rete Wi-Fi.")
             }
         }

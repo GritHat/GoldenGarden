@@ -5,13 +5,13 @@
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 5190 --strictPort",
+    "dev": "HTTPS=1 vite --host 0.0.0.0 --port 5190 --strictPort",
     "build": "tsc -b && vite build",
-    "start": "npm run build && vite preview --host 0.0.0.0 --port 5190 --strictPort",
+    "start": "npm run build && HTTPS=1 vite preview --host 0.0.0.0 --port 5190 --strictPort",
     "test": "vitest run",
     "android": "node android/build-apk.mjs",
-    "dev:https": "HTTPS=1 vite --host 0.0.0.0 --port 5190 --strictPort",
-    "start:https": "npm run build && HTTPS=1 vite preview --host 0.0.0.0 --port 5190 --strictPort"
+    "dev:http": "vite --host 0.0.0.0 --port 5190 --strictPort",
+    "start:http": "npm run build && vite preview --host 0.0.0.0 --port 5190 --strictPort"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.1.1",

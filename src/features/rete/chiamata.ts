@@ -1,3 +1,4 @@
+import { spiegaMicrofonoBloccato } from '../../core/ascolto';
 // Chiamata audio peer-to-peer (WebRTC). La segnalazione passa dai segnali effimeri di core/rete.ts:
 // offerta, risposta e candidati ICE non vengono mai salvati. In rete locale bastano i candidati "host";
 // se c'è Internet un server STUN pubblico aiuta ad attraversare i router.
@@ -29,7 +30,7 @@ export const chiamataCorrente = () => st;
 
 async function microfono(): Promise<MediaStream | null> {
   try {
-    if (!navigator.mediaDevices?.getUserMedia) return null;
+    if (!navigator.mediaDevices?.getUserMedia) { spiegaMicrofonoBloccato(); return null; }
     return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
   } catch { return null; }
 }

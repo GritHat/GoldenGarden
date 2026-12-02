@@ -27,11 +27,11 @@ object Impostazioni {
     fun normalizza(input: String): String? {
         var s = input.trim().trimEnd('/')
         if (s.isEmpty()) return null
-        if (!s.contains("://")) s = "http://$s"
+        if (!s.contains("://")) s = "https://$s" // il server parte in https: serve al microfono della WebView
         val u = runCatching { android.net.Uri.parse(s) }.getOrNull() ?: return null
         val host = u.host?.takeIf { it.isNotBlank() } ?: return null
         if (u.scheme != "http" && u.scheme != "https") return null
-        val porta = if (u.port != -1) u.port else if (u.scheme == "https") 443 else 5190
+        val porta = if (u.port != -1) u.port else 5190
         return "${u.scheme}://$host:$porta"
     }
 }

@@ -417,7 +417,7 @@ function useUrlInvito(aperto: boolean) {
     if (!locale) return;
     fetch('/api/info').then((r) => r.json()).then((d: { ip: string[]; port: number }) => {
       const ip = d.ip.find((x) => x.startsWith('192.168.') || x.startsWith('10.') || x.startsWith('172.')) ?? d.ip[0];
-      if (ip) setUrl(`http://${ip}:${location.port || d.port}${location.pathname}`);
+      if (ip) setUrl(`${location.protocol}//${ip}:${location.port || d.port}${location.pathname}`);
     }).catch(() => {});
   }, [aperto]);
   return url;
