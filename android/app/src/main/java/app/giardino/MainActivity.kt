@@ -158,7 +158,12 @@ class MainActivity : ComponentActivity() {
 
     private fun apriWeb(url: String) {
         if (web.parent == null) setContentView(web)
-        web.loadUrl(url)
+        // la grandezza del testo scelta nelle impostazioni del telefono diventa quella iniziale dell'app
+        // (la WebView non ingrandisce da sola: textZoom = 100, così l'impaginazione resta corretta)
+        val f = resources.configuration.fontScale
+        val testo = when { f >= 1.4f -> "1.5"; f >= 1.25f -> "1.3"; f >= 1.1f -> "1.15"; else -> "1" }
+        val sep = if (url.contains('?')) '&' else '?'
+        web.loadUrl(if (url.contains("testo=")) url else "$url${sep}testo=$testo")
     }
 
     /** Testo da QR, deep link o campo: giardino://connetti?server=IP:PORTA, http://IP:5190/?…, IP[:PORTA]. */

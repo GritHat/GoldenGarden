@@ -9,7 +9,12 @@ const CHIAVE = 'giardino:aspetto';
 const PREDEFINITO: Aspetto = { tema: 'auto', testo: 1, animazioni: true, contrasto: false };
 
 let aspetto: Aspetto = (() => {
-  try { return { ...PREDEFINITO, ...JSON.parse(localStorage.getItem(CHIAVE) ?? '{}') }; } catch { return PREDEFINITO; }
+  let salvato: Partial<Aspetto> | null = null;
+  try { salvato = JSON.parse(localStorage.getItem(CHIAVE) ?? 'null'); } catch { /* */ }
+  if (salvato) return { ...PREDEFINITO, ...salvato };
+  // primo avvio: l'app Android passa la grandezza del testo del telefono (?testo=1.3)
+  const t = Number(new URLSearchParams(location.search).get('testo'));
+  return [1, 1.15, 1.3, 1.5].includes(t) ? { ...PREDEFINITO, testo: t as Aspetto['testo'] } : PREDEFINITO;
 })();
 let semplice = false;
 const asc = new Set<() => void>();
