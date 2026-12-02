@@ -59,29 +59,28 @@ export function SchermataGiardino() {
     }
     const anelli = livelli.length - 1;
     // Albero che cresce verso l'alto: io in basso davanti; ogni generazione una fila più su (e più lontana).
-    // Lo spazio orizzontale di ogni ramo è proporzionale alle persone che porta: i rami non si incrociano mai.
-    const foglie = (id: Id): number => {
-      const figli = Object.keys(padre).filter((f) => padre[f] === id);
-      return figli.length ? figli.reduce((n, f) => n + foglie(f), 0) : 1;
-    };
-    const margine = largo ? 110 : 85;
-    const yBasso = VH - (largo ? 130 : 175), yAlto = orizzonte + (largo ? 120 : 150);
+    // Ogni fila si distende su TUTTA la larghezza, nello stesso ordine dei genitori: i rami non si incrociano.
+    // Le file con pochi fiori si sfalsano a zig-zag, così nomi e fiori non si impilano in colonna.
+    const margine = largo ? 110 : 80;
+    const yBasso = VH - (largo ? 130 : 175), yAlto = orizzonte + (largo ? 110 : 130);
     const passo = anelli ? (yBasso - yAlto) / anelli : 0;
-    const posa = (id: Id, x0: number, x1: number, l: number) => {
-      const y = yBasso - l * passo;
-      out[id] = { x: (x0 + x1) / 2, y, k: 1 - 0.14 * l };
-      const figli = livelli[l + 1]?.filter((f) => padre[f] === id) ?? [];
-      const tot = figli.reduce((n, f) => n + foglie(f), 0);
-      // i figli si stringono un po' verso il centro con la distanza (prospettiva)
-      const stringi = l === 0 ? 0 : (x1 - x0) * 0.06;
-      let x = x0 + stringi;
-      for (const f of figli) {
-        const w = ((x1 - x0 - 2 * stringi) * foglie(f)) / Math.max(1, tot);
-        posa(f, x, x + w, l + 1);
-        x += w;
-      }
-    };
-    posa(io, margine, VW - margine, 0);
+    const L = VW - 2 * margine;
+    let ordinePrima: Id[] = [io];
+    livelli.forEach((fila, l) => {
+      const ordinata = l === 0 ? [io] : [...fila].sort((x, y) => ordinePrima.indexOf(padre[x]) - ordinePrima.indexOf(padre[y]) || x.localeCompare(y));
+      const n = ordinata.length;
+      // con pochi fiori la fila è più stretta e spostata a zig-zag (sinistra, destra...) rispetto al centro
+      const largh = n === 1 ? 0 : L * Math.min(1, 0.45 + n * 0.14);
+      const sfalsa = l === 0 ? 0 : (n <= 2 ? L * 0.22 : L * 0.06) * (l % 2 ? -1 : 1);
+      const centro = Math.min(VW - margine - largh / 2, Math.max(margine + largh / 2, VW / 2 + sfalsa));
+      ordinata.forEach((id, i) => {
+        const x = n === 1 ? centro : centro - largh / 2 + (largh * i) / (n - 1);
+        // nella stessa fila, fiori alterni un po' più su/giù: le etichette non si toccano
+        const y = yBasso - l * passo - (n > 2 && i % 2 ? passo * 0.28 : 0);
+        out[id] = { x, y, k: 1 - 0.12 * l };
+      });
+      ordinePrima = ordinata;
+    });
     return { pos: out, padre };
   }, [ids, io, stato.fili, VW, VH, orizzonte]);
   const visibili = ids.filter((id) => pos[id]);
