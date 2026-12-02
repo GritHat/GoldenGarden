@@ -53,6 +53,12 @@ class MainActivity : ComponentActivity() {
     // Permessi: richieste in coda, una alla volta; ogni azione riparte dopo la risposta dell'utente
     private val coda = ArrayDeque<Pair<List<String>, (Boolean) -> Unit>>()
     private var richiestaInCorso = false
+    private val dettatura = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val testo = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (r.resultCode == RESULT_OK && !testo.isNullOrBlank()) evento("voce", JSONObject().put("testo", testo).toString())
+        else evento("voce-errore", "{}")
+    }
+
     private val chiediPermessi = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         richiestaInCorso = false
         coda.removeFirstOrNull()?.second?.invoke(r.isNotEmpty() && r.values.all { it })
@@ -77,6 +83,11 @@ class MainActivity : ComponentActivity() {
         // Pagine interne (eventuali) da assets/, come in FarmaScudo
         val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.webViewClient = object : WebViewClient() {
+            // Server HTTPS della demo con certificato autofirmato: accettato solo per indirizzi di rete locale
+            override fun onReceivedSslError(v: WebView?, h: SslErrorHandler?, e: android.net.http.SslError?) {
+                val host = runCatching { Uri.parse(e?.url).host }.getOrNull() ?: ""
+                if (Regex("^(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.|127\\.|localhost)").containsMatchIn(host)) h?.proceed() else h?.cancel()
+            }
             override fun shouldInterceptRequest(v: WebView, req: WebResourceRequest) = assets.shouldInterceptRequest(req.url)
             override fun shouldOverrideUrlLoading(v: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
@@ -271,6 +282,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun ascoltaOra() {
+        val dialogo = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Parla pure, ti ascolto")
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        }
+        if (runCatching { dettatura.launch(dialogo) }.isSuccess) return
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { evento("voce-errore", "{}"); return }
         riconoscitore?.destroy()
         val r = SpeechRecognizer.createSpeechRecognizer(this); riconoscitore = r
@@ -280,7 +298,7 @@ class MainActivity : ComponentActivity() {
                 if (testo.isNullOrBlank()) evento("voce-errore", "{}")
                 else evento("voce", JSONObject().put("testo", testo).toString())
             }
-            override fun onError(e: Int) { evento("voce-errore", "{}") }
+            override fun onError(e: Int) { if (e != SpeechRecognizer.ERROR_CLIENT && e != SpeechRecognizer.ERROR_RECOGNIZER_BUSY) evento("voce-errore", "{}") }
             override fun onReadyForSpeech(p: Bundle?) {}
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(v: Float) {}
@@ -295,6 +313,8 @@ class MainActivity : ComponentActivity() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "it-IT")
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 4000L)
         })
     }
 

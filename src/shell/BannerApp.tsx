@@ -7,7 +7,7 @@ import { ioCorrente } from '../core/io';
 const android = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 export function linkApp(): string {
-  const q = new URLSearchParams({ server: location.host });
+  const q = new URLSearchParams({ server: location.protocol === 'https:' ? location.origin : location.host });
   const io = ioCorrente();
   if (io) q.set('io', io);
   const fallback = encodeURIComponent(`${location.origin}/Giardino.apk`);
