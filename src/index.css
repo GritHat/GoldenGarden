@@ -34,4 +34,4 @@ body {
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: 3px solid #FFD36E; outline-offset: 3px;
 }
-.pb-sicura { padding-bottom: calc(env(safe-area-inset-bottom) + 190px); }
+.pb-sicura { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }

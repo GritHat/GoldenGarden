@@ -32,22 +32,11 @@ export function PulsanteAssistente() {
   const io = useIo();
   const [aperto, setAperto] = useState(false);
   const me = io ? stato.persone[io] : undefined;
+  // si apre dal tasto «Parla» al centro della barra in basso (evento dal guscio)
+  useEffect(() => { const apri = () => setAperto(true); window.addEventListener('giardino:parla', apri); return () => window.removeEventListener('giardino:parla', apri); }, []);
   if (!io || !me) return null;
-  const lato = me.semplice ? 96 : 72;
   return (
     <>
-      <motion.button
-        type="button"
-        onClick={() => setAperto(true)}
-        aria-label="Apri l'assistente: parla o scrivi"
-        aria-haspopup="dialog"
-        whileTap={{ scale: 0.94 }}
-        data-assistente="pulsante"
-        className="fixed z-40 right-4 rounded-full bg-oro-300 text-notte-900 shadow-[0_6px_24px_rgba(255,211,110,0.45)] flex items-center justify-center border-4 border-notte-900"
-        style={{ width: lato, height: lato, bottom: 'calc(84px + env(safe-area-inset-bottom) + 14px)' }}
-      >
-        <IconaMic size={Math.round(lato * 0.5)} />
-      </motion.button>
       <AnimatePresence>{aperto && <Pannello key="pannello" me={me} onChiudi={() => setAperto(false)} />}</AnimatePresence>
     </>
   );

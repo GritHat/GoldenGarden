@@ -149,16 +149,34 @@ export function SchermataQuartiere() {
     }
     if (messaggio) return messaggio;
     if (d.mieAperte[0]) return `La tua richiesta è nel quartiere: ${BISOGNI[d.mieAperte[0].bisogno].breve}. Appena qualcuno cerca la stessa cosa, vi colleghiamo.`;
-    return semplice ? 'Questa è la tua casa, al centro. Tocca un bottone: cerchiamo nel quartiere chi ha voglia della stessa cosa.' : 'Ogni luce è una casa. I fili d’oro uniscono i vicini che si sono già incontrati. Tocca un bottone: cerchiamo chi ha voglia della stessa cosa.';
+    return 'Ogni spilla colorata è un vicino. Il punto di domanda vuol dire che cerca compagnia: toccalo per sapere chi è. Poi scegli qui sotto cosa ti va di fare insieme.';
   })();
 
-  const mappa = (
-    <div className={`relative rounded-[28px] overflow-hidden border border-white/10 bg-notte-900 shadow-[0_20px_80px_rgba(0,0,0,0.5)] ${semplice ? 'h-[46vh] min-h-[300px]' : 'h-[52vh] min-h-[320px] lg:h-[calc(100vh-190px)] lg:min-h-[520px]'}`}>
-      <Mappa persone={Object.values(stato.persone)} io={io} fili={d.fili} abbinamenti={d.abbinamenti} stabili={d.stabili}
-        luoghiAccesi={d.luoghi} cartelli={d.cartelli} fuoco={d.fuoco} semplice={semplice} />
-      <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 bg-gradient-to-t from-notte-900 via-notte-900/85 to-transparent pointer-events-none">
-        <p className={`${semplice ? 'text-[22px]' : 'text-[18px] lg:text-[20px]'} leading-snug text-carta-50 max-w-3xl`} aria-live="polite">{spiegazione}</p>
+  const cercano = d.cartelli.filter((c) => c.persona !== io);
+  const nonSolo = (
+    <div className="rounded-[24px] bg-carta-50 text-notte-900 px-4 py-3 mb-3 flex items-center gap-3 shadow-lg">
+      <div className="flex -space-x-3 shrink-0">
+        {cercano.slice(0, 3).map((c) => {
+          const p = stato.persone[c.persona];
+          return p ? <span key={c.persona} className="w-11 h-11 rounded-full border-[3px] border-carta-50 flex items-center justify-center font-serif font-bold text-white text-[20px]" style={{ background: p.colore }}>{p.nome[0]}</span> : null;
+        })}
       </div>
+      <p className={`${semplice ? 'text-[22px]' : 'text-[19px]'} leading-snug font-bold`}>
+        {cercano.length > 0
+          ? <>Non sei solo: {cercano.length === 1 ? `${nomeDi(stato, cercano[0].persona)} cerca` : `${cercano.length} vicini cercano`} compagnia qui vicino.</>
+          : <>Non sei solo: i tuoi vicini sono qui intorno a te.</>}
+      </p>
+    </div>
+  );
+
+  const mappa = (
+    <div>
+      {nonSolo}
+      <div className={`relative rounded-[28px] overflow-hidden border-4 border-white shadow-[0_12px_40px_rgba(0,0,0,0.35)] bg-[#EAF6FB] ${semplice ? 'h-[42vh] min-h-[280px]' : 'h-[46vh] min-h-[300px] lg:h-[calc(100vh-260px)] lg:min-h-[480px]'}`}>
+        <Mappa persone={Object.values(stato.persone)} io={io} fili={d.fili} abbinamenti={d.abbinamenti} stabili={d.stabili}
+          luoghiAccesi={d.luoghi} cartelli={d.cartelli} fuoco={d.fuoco} semplice={semplice} />
+      </div>
+      <p className={`mt-3 ${semplice ? 'text-[22px]' : 'text-[19px]'} leading-snug text-carta-50`} aria-live="polite">{spiegazione}</p>
     </div>
   );
 

@@ -40,26 +40,33 @@ export function SchermataGiardino() {
   const VW = largo ? 1200 : 600;
   const VH = largo ? 640 : 860;
   const orizzonte = largo ? 230 : 250;
-  const cols = largo ? Math.min(ids.length, 5) : Math.min(ids.length, 3);
-  const righe = Math.ceil(ids.length / cols);
+  // Disposizione ordinata: prima fila = io al centro e, ai lati, chi riceve più cure; seconda fila = gli altri.
   const pos = useMemo(() => {
     const out: Record<Id, { x: number; y: number; k: number }> = {};
-    // l'ultima (io) va in prima fila, al centro
-    const ordine = [...ids].reverse();
-    ordine.forEach((id, i) => {
-      const r = Math.floor(i / cols); // 0 = fila davanti
-      const inRiga = Math.min(cols, ordine.length - r * cols);
-      const c = i % cols;
-      const centrato = c === 0 ? Math.floor(inRiga / 2) : c <= Math.floor(inRiga / 2) ? c - 1 : c;
-      const t = righe === 1 ? 0 : r / (righe - 1);
-      const yBase = VH - (largo ? 70 : 80) - t * (VH - orizzonte - (largo ? 190 : 230));
-      const k = 1 - t * 0.38;
-      const span = VW * (0.86 - t * 0.12);
-      const x = VW / 2 - span / 2 + (span / inRiga) * (centrato + 0.5) + (rnd(i + 3) - 0.5) * 30 + (r % 2 ? span / inRiga / 4 : 0);
-      out[id] = { x, y: yBase + (rnd(i) - 0.5) * 16, k };
-    });
+    const altri = ids.filter((x) => x !== io).sort((x, y) => Number(!!stato.persone[y]?.attenzionata) - Number(!!stato.persone[x]?.attenzionata));
+    const maxFila = largo ? 5 : 3;
+    const davanti = [io, ...altri.slice(0, maxFila - 1)];
+    const dietro = altri.slice(maxFila - 1, maxFila - 1 + (largo ? 6 : 4));
+    // ordine dal centro verso i lati: centro, sinistra, destra, ...
+    const dalCentro = (fila: Id[]) => {
+      const r: Id[] = new Array(fila.length);
+      const mezzo = Math.floor((fila.length - 1) / 2);
+      fila.forEach((id, i) => { r[mezzo + (i % 2 ? -1 : 1) * Math.ceil(i / 2)] = id; });
+      return r.filter(Boolean);
+    };
+    const posa = (fila: Id[], y: number, k: number, ampiezza: number) => {
+      const f = dalCentro(fila);
+      f.forEach((id, i) => {
+        const t = f.length === 1 ? 0.5 : i / (f.length - 1);
+        const x = VW / 2 + (t - 0.5) * ampiezza * (f.length === 1 ? 0 : 1);
+        out[id] = { x, y: y - Math.sin(t * Math.PI) * 14, k }; // leggero arco, come su una collina
+      });
+    };
+    posa(davanti, VH - (largo ? 110 : 130), 1, VW * (davanti.length <= 2 ? 0.45 : 0.74));
+    if (dietro.length) posa(dietro, VH - (largo ? 330 : 400), 0.78, VW * (dietro.length <= 2 ? 0.4 : 0.66));
     return out;
-  }, [ids, cols, righe, VW, VH, largo, orizzonte]);
+  }, [ids, io, stato.persone, VW, VH, largo]);
+  const visibili = ids.filter((id) => pos[id]);
 
   const fili = Object.values(stato.fili).filter((f) => pos[f.a] && pos[f.b]);
   // il filo si attacca alla base del fiore (dove esce dalla terra)
@@ -121,18 +128,18 @@ export function SchermataGiardino() {
             );
           })}
           {/* radici: il punto dove il filo si attacca a ogni fiore */}
-          {ids.filter((id) => fili.some((f) => f.a === id || f.b === id)).map((id) => (
+          {visibili.filter((id) => fili.some((f) => f.a === id || f.b === id)).map((id) => (
             <g key={`r-${id}`}>
               <circle cx={pos[id].x} cy={radice(pos[id])} r={6} fill="#FFD36E" filter="url(#g-glow)" />
             </g>
           ))}
 
           {/* fiori, dal fondo al davanti */}
-          {[...ids].sort((x, y) => pos[x].y - pos[y].y).map((id, i) => {
+          {[...visibili].sort((x, y) => pos[x].y - pos[y].y).map((id, i) => {
             const p = stato.persone[id];
             const { x, y, k } = pos[id];
             const media = mediaSettimana(stato, id);
-            const sc = scala * k * (0.62 + 0.45 * media);
+            const sc = scala * k * (0.8 + 0.3 * media);
             const nome = id === io ? `${p.nome} (tu)` : p.nome;
             const lw = nome.length * fs * 0.55 + 28;
             return (

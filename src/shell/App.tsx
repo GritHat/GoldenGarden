@@ -121,15 +121,23 @@ export function App() {
 
       <nav className="fixed bottom-0 inset-x-0 bg-notte-900/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] z-30" aria-label="Sezioni">
         <ul className="flex max-w-2xl mx-auto">
-          {VOCI.map((v) => (
+          {VOCI.flatMap((v, i) => [...(i === 2 ? [(
+            <li key="parla" className="w-[84px] shrink-0 flex justify-center">
+              <button onClick={() => window.dispatchEvent(new Event('giardino:parla'))} aria-label="Parla con l'assistente"
+                className="-mt-7 w-[76px] h-[76px] rounded-full bg-oro-300 text-notte-900 border-4 border-notte-900 shadow-[0_6px_24px_rgba(255,211,110,0.45)] flex flex-col items-center justify-center">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+                <span className="text-[13px] font-bold leading-none">Parla</span>
+              </button>
+            </li>
+          )] : []), (
             <li key={v.id} className="flex-1">
               <button onClick={() => vai(v.id)} aria-current={schermata === v.id ? 'page' : undefined}
-                className={`w-full flex flex-col items-center gap-1 py-2.5 text-[13px] ${schermata === v.id ? 'text-oro-300' : 'text-[var(--testo-tenue)]'}`}>
+                className={`w-full flex flex-col items-center gap-1 py-2.5 text-[14px] font-bold leading-tight ${schermata === v.id ? 'text-oro-300' : 'text-[var(--testo-tenue)]'}`}>
                 <Icona d={v.icona} />
                 {v.nome}
               </button>
             </li>
-          ))}
+          )])}
         </ul>
       </nav>
 
