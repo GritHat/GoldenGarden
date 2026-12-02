@@ -7,19 +7,23 @@ const F = (a: string, b: string, forza: number, origine: Filo['origine'] = 'fami
 
 // Gesti di esempio per far vedere il giardino: alcuni fiori pieni, altri a metà, uno ancora chiuso.
 // Valori di oggi (in unità del petalo); i giorni precedenti ripetono una parte, così i gambi sono già cresciuti.
+const PIENO = { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 3, movimento: 30 } as const;
 const GESTI: Record<string, Partial<Record<PetaloId, number>>> = {
-  anna: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 3, movimento: 30 },
-  sara: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 3, movimento: 30 },
-  marco: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 3, movimento: 30 },
-  leo: { fruttaVerdura: 5, acqua: 6, movimento: 30 },
-  ioana: { fruttaVerdura: 5, acqua: 8, cerealiLegumi: 1, movimento: 30 },
-  dario: { acqua: 8, movimento: 30, fruttaVerdura: 3 },
+  // completi (oltre un terzo del network): 4 petali, oppure 5 con la terapia fatta
+  anna: { ...PIENO },
+  sara: { ...PIENO },
+  marco: { ...PIENO },
+  leo: { ...PIENO },
+  carla: { ...PIENO },
+  ioana: { ...PIENO, terapia: 1 },
+  dario: { ...PIENO, terapia: 1 },
+  // a metà
   franco: { fruttaVerdura: 3, acqua: 5, terapia: 1 },
-  rosa: { acqua: 8, movimento: 20 },
-  carla: { fruttaVerdura: 5, cerealiLegumi: 3 },
+  rosa: { acqua: 8, movimento: 20, terapia: 1 },
   giulia: { movimento: 30, acqua: 4 },
   nino: { fruttaVerdura: 4, movimento: 10 },
   lucia: { acqua: 4, terapia: 1, movimento: 10 },
+  // appena iniziati
   teresa: { fruttaVerdura: 2 },
   elena: { acqua: 3, fruttaVerdura: 1 },
   paolo: { acqua: 2 },
@@ -81,6 +85,13 @@ export function semeIniziale(): Partial<Collezioni> {
       principioAttivo: 'ramipril', orari: ['09:00'], dal: '2026-09-15',
     },
   };
+  // terapie generiche (testo inventato, senza nomi di farmaci): danno il quinto petalo a chi le segue
+  const generica = (persona: string, ora: string): Terapia => ({
+    id: `t-${persona}`, persona, medico: 'Medico di famiglia (nome inventato)', orari: [ora],
+    testoMedico: 'Una compressa al giorno, come indicato nel piano terapeutico. Per ogni dubbio chiedi a me o al farmacista.',
+  });
+  for (const [persona, ora] of [['rosa', '08:00'], ['ioana', '09:00'], ['dario', '07:30'], ['teresa', '08:30'], ['elena', '10:00']] as const) terapie[`t-${persona}`] = generica(persona, ora);
+
   const promemoria: Record<string, Promemoria> = {
     'p-leo-franco': {
       id: 'p-leo-franco', da: 'leo', per: 'franco', tipo: 'chiamata-programmata', titolo: 'Buongiorno nonno!',
